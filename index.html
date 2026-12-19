@@ -14,21 +14,21 @@
     <script>document.documentElement.classList.add("js");</script>
     <style>
       :root {
-        --bg: #05060a;
-        --cyan: #00f0ff;
-        --magenta: #ff2bd6;
-        --dim: rgba(200, 230, 255, 0.6);
+        --bg: #060606;
+        --cyan: #f2f2f2;
+        --magenta: #6e6e6e;
+        --dim: rgba(225, 225, 225, 0.6);
         --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
         --sans: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", Meiryo, system-ui, sans-serif;
       }
       *, *::before, *::after { box-sizing: border-box; }
       html, body { margin: 0; padding: 0; }
-      html { background: var(--bg); color: #e8f6ff; font-family: var(--sans); }
+      html { background: var(--bg); color: #ececec; font-family: var(--sans); }
       body {
         overflow-x: hidden;
         background:
-          radial-gradient(60vmax 60vmax at 20% 30%, rgba(0, 240, 255, 0.10), transparent 60%),
-          radial-gradient(50vmax 50vmax at 80% 70%, rgba(255, 43, 214, 0.10), transparent 60%),
+          radial-gradient(60vmax 60vmax at 20% 30%, rgba(255, 255, 255, 0.05), transparent 60%),
+          radial-gradient(50vmax 50vmax at 80% 70%, rgba(255, 255, 255, 0.03), transparent 60%),
           var(--bg);
       }
       .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -56,10 +56,10 @@
       .rail {
         position: fixed; right: clamp(14px, 3vw, 32px); top: 50%; z-index: 2;
         height: 120px; width: 2px; transform: translateY(-50%);
-        background: rgba(200, 230, 255, 0.12); pointer-events: none;
+        background: rgba(230, 230, 230, 0.12); pointer-events: none;
       }
-      .rail .fill { position: absolute; left: 0; top: 0; width: 100%; height: 0; background: linear-gradient(var(--cyan), var(--magenta)); box-shadow: 0 0 8px var(--cyan); }
-      .rail i { position: absolute; left: -3px; width: 8px; height: 2px; background: rgba(200, 230, 255, 0.35); }
+      .rail .fill { position: absolute; left: 0; top: 0; width: 100%; height: 0; background: linear-gradient(var(--cyan), var(--magenta)); box-shadow: 0 0 8px rgba(255, 255, 255, 0.5); }
+      .rail i { position: absolute; left: -3px; width: 8px; height: 2px; background: rgba(230, 230, 230, 0.35); }
       .rail i:nth-child(1) { top: 0; } .rail i:nth-child(2) { top: 40%; } .rail i:nth-child(3) { top: 80%; }
       .nogl .rail, .nogl .cue { display: none; }
 
@@ -67,7 +67,7 @@
       .fallback-mark { display: none; }
       .nogl .fallback-mark {
         display: block; position: fixed; left: 50%; top: 45%; transform: translate(-50%, -50%);
-        height: 30vh; width: auto; color: #fff; filter: drop-shadow(0 0 18px rgba(0,240,255,0.6)); z-index: 2;
+        height: 30vh; width: auto; color: #fff; filter: drop-shadow(0 0 18px rgba(255,255,255,0.35)); z-index: 2;
       }
 
       footer {
@@ -78,7 +78,7 @@
         text-shadow: 0 0 10px rgba(0,0,0,0.9);
         transition: opacity 0.4s;
         padding-top: 80px;
-        background: linear-gradient(to bottom, transparent, rgba(5, 6, 10, 0.88) 70%);
+        background: linear-gradient(to bottom, transparent, rgba(6, 6, 6, 0.88) 70%);
       }
       @media (max-width: 560px) {
         .rail { top: auto; bottom: 120px; transform: none; height: 90px; }
@@ -208,6 +208,13 @@
             f /= length(f) + 1e-4; f *= curl * C; f.y *= -1.0;
             o = vec4(clamp(texture(uVelocity, vUv).xy + f * dt, -1000.0, 1000.0), 0.0, 1.0);
           }`,
+        // viscosity: blend each cell toward its neighbours (Jacobi diffusion)
+        viscous: `uniform sampler2D uVelocity; uniform float nu;
+          void main() {
+            vec2 v = texture(uVelocity, vUv).xy;
+            vec2 a = 0.25 * (texture(uVelocity, vL).xy + texture(uVelocity, vR).xy + texture(uVelocity, vT).xy + texture(uVelocity, vB).xy);
+            o = vec4(mix(v, a, nu), 0.0, 1.0);
+          }`,
         // Act II: pull the field toward parallel lanes that alternate direction (divergence-free).
         rectify: `uniform sampler2D uVelocity; uniform float k, U, lanes, time, cr; uniform vec3 glyph; // centre.xy (uv), half-width (uv)
           void main() {
@@ -258,6 +265,7 @@
             o = vec4(texture(uDye, vUv).rgb + k * (m / (1.0 + m)) * 0.9, 1.0);
           }`,
         display: LOGO + `uniform sampler2D uTex, uVel, uCrys; uniform float time, px, amount, laminar, lanes, chaos, stir; uniform vec2 ptr;
+          float surf(vec3 v) { return smoothstep(0.05, 0.45, length(v)); }
           float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
           void main() {
             vec2 pix = vUv * res;
@@ -269,11 +277,17 @@
             float tile = step(mg, f.x) * step(f.x, 1.0 - mg) * step(mg, f.y) * step(f.y, 1.0 - mg);
 
             vec3 c = texture(uTex, vUv).rgb;
-            float l = length(texture(uTex, vL).rgb), r = length(texture(uTex, vR).rgb);
-            float t = length(texture(uTex, vT).rgb), b = length(texture(uTex, vB).rgb);
-            float dx = r - l, dy = t - b;
-            vec3 n = normalize(vec3(dx, dy, length(texel)));
-            c *= clamp(dot(n, vec3(0.0, 0.0, 1.0)) + 0.92, 0.92, 1.0);
+            // liquid: dye thickness is a height field with a sharp meniscus, lit like a glossy surface
+            vec2 e = texel * 2.0;
+            float hC = surf(c);
+            float dx = surf(texture(uTex, vUv + vec2(e.x, 0.0)).rgb) - surf(texture(uTex, vUv - vec2(e.x, 0.0)).rgb);
+            float dy = surf(texture(uTex, vUv + vec2(0.0, e.y)).rgb) - surf(texture(uTex, vUv - vec2(0.0, e.y)).rgb);
+            vec3 n = normalize(vec3(-dx, -dy, 0.35));
+            vec3 Ld = normalize(vec3(-0.45, 0.6, 0.65));
+            float diff = 0.6 + 0.4 * dot(n, Ld);
+            float spec = pow(max(dot(n, normalize(Ld + vec3(0.0, 0.0, 1.0))), 0.0), 48.0);
+            float fres = pow(1.0 - n.z, 2.0);
+            c *= diff * (0.5 + 0.7 * hC);
             // lane cores: the channels read as channels
             c *= 1.0 + 0.9 * laminar * (1.0 - amount) * pow(abs(sin(vUv.y * 3.14159265 * lanes)), 24.0);
 
@@ -289,7 +303,8 @@
 
             vec3 col = 1.0 - exp(-c * 1.2);
             col = mix(col, col / (1.0 + max(max(col.r, col.g), col.b)), 0.2);
-            col += clamp(length(vec2(dx, dy)) * 4.0, 0.0, 1.0) * vec3(0.55, 0.95, 1.0) * 0.3 * (1.0 - amount) * (1.0 - chaos * 0.7);
+            float wet = hC * (1.0 - 0.6 * amount) * (1.0 - win * amount);
+            col += (spec * 0.85 + fres * 0.35) * wet;
 
             // crystal blocks pop in one by one as their deposit crosses a per-cell threshold
             vec3 k = texture(uCrys, cuv).rgb;
@@ -320,10 +335,11 @@
             float line = 1.0 - smoothstep(0.0, px, min(d.x, d.y));
             col += line * (0.006 + amount * (0.05 + min(lum, 1.0) * 0.35)) * vec3(0.2, 0.8, 1.0);
 
+            col = vec3(dot(col, vec3(0.299, 0.587, 0.114)));
             col *= 0.92 + 0.08 * sin(gl_FragCoord.y * 1.5708 / px);
             vec2 q = vUv - 0.5; col *= (1.0 - dot(q, q) * 0.6) * smoothstep(0.0, 0.02, min(min(vUv.x, 1.0 - vUv.x), min(vUv.y, 1.0 - vUv.y)));
             col += (hash(gl_FragCoord.xy + fract(time) * 97.0) - 0.5) * 0.035;
-            col += vec3(0.008, 0.01, 0.02);
+            col += vec3(0.01);
             o = vec4(max(col, 0.0), 1.0);
           }`,
       };
@@ -445,7 +461,10 @@
 
         u = P.vorticity.use(); gl.uniform2fv(u.texel, vel.texel);
         gl.uniform1i(u.uVelocity, vel.read.attach(0)); gl.uniform1i(u.uCurl, curlT.attach(1));
-        gl.uniform1f(u.curl, 2 + 12 * A.chaos + 4 * (1 - A.laminar) * (1 - A.crystal)); gl.uniform1f(u.dt, dt); blit(vel.write); vel.swap();
+        gl.uniform1f(u.curl, 0.5 + 4 * A.chaos + 1.5 * (1 - A.laminar) * (1 - A.crystal)); gl.uniform1f(u.dt, dt); blit(vel.write); vel.swap();
+
+        u = P.viscous.use(); gl.uniform2fv(u.texel, vel.texel); gl.uniform1f(u.nu, 0.35);
+        for (let i = 0; i < 3; i++) { gl.uniform1i(u.uVelocity, vel.read.attach(0)); blit(vel.write); vel.swap(); }
 
         if (A.laminar > 0.01) {
           u = P.rectify.use();
@@ -474,9 +493,9 @@
 
         u = P.advect.use(); gl.uniform2fv(u.texel, vel.texel); gl.uniform1f(u.dt, dt);
         gl.uniform1i(u.uVelocity, vel.read.attach(0)); gl.uniform1i(u.uSource, vel.read.attach(0));
-        gl.uniform1f(u.dissipation, 0.2 + 0.6 * A.crystal); blit(vel.write); vel.swap();
+        gl.uniform1f(u.dissipation, 0.45 + 0.6 * A.crystal); blit(vel.write); vel.swap();
         gl.uniform1i(u.uVelocity, vel.read.attach(0)); gl.uniform1i(u.uSource, dye.read.attach(1));
-        gl.uniform1f(u.dissipation, 0.55 + 0.5 * A.crystal); blit(dye.write); dye.swap();
+        gl.uniform1f(u.dissipation, 0.4 + 0.5 * A.crystal); blit(dye.write); dye.swap();
 
         // crystal <-> fluid exchange
         u = P.release.use();
