@@ -453,6 +453,7 @@
         return { chaos: 1 - ss(0.2, 1.0, phase), laminar: ss(0.35, 1.0, phase) * (1 - 0.35 * crystal), crystal };
       }
       const LANES = 6;
+      const FLOW = 0.45; // slow, heavy liquid
 
       function step(dt, t, A) {
         let u;
@@ -491,11 +492,12 @@
         gl.uniform1i(u.uPressure, pres.read.attach(0)); gl.uniform1i(u.uVelocity, vel.read.attach(1));
         blit(vel.write); vel.swap();
 
-        u = P.advect.use(); gl.uniform2fv(u.texel, vel.texel); gl.uniform1f(u.dt, dt);
+        // the fluid travels at FLOW x its velocity; decay stays in real time (dissipation / FLOW)
+        u = P.advect.use(); gl.uniform2fv(u.texel, vel.texel); gl.uniform1f(u.dt, dt * FLOW);
         gl.uniform1i(u.uVelocity, vel.read.attach(0)); gl.uniform1i(u.uSource, vel.read.attach(0));
-        gl.uniform1f(u.dissipation, 0.45 + 0.6 * A.crystal); blit(vel.write); vel.swap();
+        gl.uniform1f(u.dissipation, (0.45 + 0.6 * A.crystal) / FLOW); blit(vel.write); vel.swap();
         gl.uniform1i(u.uVelocity, vel.read.attach(0)); gl.uniform1i(u.uSource, dye.read.attach(1));
-        gl.uniform1f(u.dissipation, 0.4 + 0.5 * A.crystal); blit(dye.write); dye.swap();
+        gl.uniform1f(u.dissipation, (0.4 + 0.5 * A.crystal) / FLOW); blit(dye.write); dye.swap();
 
         // crystal <-> fluid exchange
         u = P.release.use();
