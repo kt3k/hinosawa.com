@@ -1,75 +1,633 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ja">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Hinosawa Software</title>
-    <meta name="description" content="Hinosawa creates Web Software" />
+    <meta name="description" content="形のないものに、かたちを。株式会社ひのさわソフトウェア — ソフトウェア開発" />
+    <meta name="theme-color" content="#05060a" />
+    <meta property="og:title" content="Hinosawa Software" />
+    <meta property="og:description" content="形のないものに、かたちを。— Shaping the formless." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://hinosawa.com/" />
     <link rel="shortcut icon" href="/logo_with_bg.svg" />
+    <script>document.documentElement.classList.add("js");</script>
     <style>
-      /* reset (@unocss/reset tailwind.css) */
-      a,hr{color:inherit}progress,sub,sup{vertical-align:baseline}blockquote,body,dd,dl,fieldset,figure,h1,h2,h3,h4,h5,h6,hr,menu,ol,p,pre,ul{margin:0}fieldset,legend,menu,ol,ul{padding:0}*,::after,::before{box-sizing:border-box;border:0 solid #e5e7eb}html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif,"Apple Color Emoji","Segoe UI Emoji","Segoe UI Symbol","Noto Color Emoji"}body{line-height:inherit}hr{height:0;border-top-width:1px}abbr:where([title]){text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-size:100%;font-weight:inherit;line-height:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}[type=button],[type=reset],[type=submit],button{-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}menu,ol,ul{list-style:none}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]{display:none}
-      /* utilities */
-      .absolute{position:absolute}
-      .relative{position:relative}
-      .bottom-0{bottom:0}
-      .mx-2{margin-left:0.5rem;margin-right:0.5rem}
-      .mb-4{margin-bottom:1rem}
-      .h-\[100lvh\]{height:100lvh}
-      .h-\[100svh\]{height:100svh}
-      .h-4{height:1rem}
-      .w-screen{width:100vw}
-      .flex{display:flex}
-      .flex-col{flex-direction:column}
-      .border-separate{border-collapse:separate}
-      .border-spacing-3{border-spacing:0.75rem 0.75rem}
-      .items-center{align-items:center}
-      .justify-center{justify-content:center}
-      .gap-7{gap:1.75rem}
-      .whitespace-nowrap{white-space:nowrap}
-      .bg-black{background-color:#000}
-      .bg-white{background-color:#fff}
-      .text-center{text-align:center}
-      .text-right{text-align:right}
-      .align-top{vertical-align:top}
-      .text-sm{font-size:0.875rem;line-height:1.25rem}
-      .font-light{font-weight:300}
-      .text-gray-300{color:rgb(209,213,219)}
-      .text-gray-600{color:rgb(75,85,99)}
-      .text-white{color:#fff}
+      :root {
+        --bg: #05060a;
+        --fg: #e8f6ff;
+        --dim: rgba(200, 230, 255, 0.55);
+        --cyan: #00f0ff;
+        --magenta: #ff2bd6;
+        --violet: #7a5cff;
+        --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+        --sans: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", Meiryo, system-ui, sans-serif;
+      }
+      *, *::before, *::after { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      html { background: var(--bg); color: var(--fg); font-family: var(--sans); -webkit-text-size-adjust: 100%; }
+      body {
+        min-height: 100vh;
+        overflow-x: hidden;
+        background:
+          radial-gradient(60vmax 60vmax at 20% 30%, rgba(0, 240, 255, 0.10), transparent 60%),
+          radial-gradient(50vmax 50vmax at 80% 70%, rgba(255, 43, 214, 0.10), transparent 60%),
+          var(--bg);
+      }
+      ::selection { background: var(--magenta); color: #000; }
+
+      /* ---------- background layers ---------- */
+      #fluid {
+        position: fixed; inset: 0;
+        width: 100vw; height: 100lvh;
+        display: block; z-index: 0;
+      }
+      .scan {
+        position: fixed; inset: 0; z-index: 1; pointer-events: none;
+        background: repeating-linear-gradient(to bottom, rgba(255,255,255,0.025) 0 1px, transparent 1px 3px);
+        mix-blend-mode: overlay;
+      }
+      main, header.top, .hud { position: relative; z-index: 2; }
+
+      /* ---------- header ---------- */
+      header.top {
+        position: absolute; top: 0; left: 0; right: 0;
+        display: flex; justify-content: space-between; align-items: center;
+        padding: 20px clamp(16px, 4vw, 40px);
+        font: 500 11px/1 var(--mono); letter-spacing: 0.2em; color: var(--dim);
+        pointer-events: none;
+      }
+      header.top .brand { display: flex; align-items: center; gap: 12px; color: var(--fg); }
+      header.top .brand svg { height: 16px; width: auto; }
+      .status { display: flex; align-items: center; gap: 10px; }
+      .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 10px var(--cyan); animation: blink 1.6s steps(2) infinite; }
+      @keyframes blink { 50% { opacity: 0.2; } }
+
+      /* ---------- hero ---------- */
+      .hero {
+        height: 100svh; min-height: 560px;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        text-align: center; padding: 0 20px; position: relative;
+      }
+      .hero .mark { height: 44px; width: auto; color: #fff; filter: drop-shadow(0 0 12px rgba(0,240,255,0.7)); margin-bottom: clamp(28px, 5vh, 48px); }
+      .kicker {
+        font: 500 11px/1 var(--mono); letter-spacing: 0.35em; color: var(--cyan);
+        margin: 0 0 22px; text-shadow: 0 0 12px rgba(0,240,255,0.6);
+      }
+      h1.glitch {
+        position: relative; margin: 0;
+        font-size: clamp(36px, 8.2vw, 104px); font-weight: 800; line-height: 1.12; letter-spacing: 0.02em;
+        white-space: pre-line;
+        text-shadow: 0 0 2px rgba(255,255,255,0.8), 0 0 24px rgba(0, 240, 255, 0.35), 0 0 40px rgba(0,0,0,0.85), 0 0 12px rgba(0,0,0,0.6);
+      }
+      h1.glitch::before, h1.glitch::after {
+        content: attr(data-text); position: absolute; inset: 0; white-space: pre-line; pointer-events: none;
+      }
+      h1.glitch::before { color: var(--cyan); mix-blend-mode: screen; animation: glitchA 5s infinite steps(1); opacity: 0; }
+      h1.glitch::after { color: var(--magenta); mix-blend-mode: screen; animation: glitchB 5s infinite steps(1); opacity: 0; }
+      @keyframes glitchA {
+        0%, 88%, 100% { opacity: 0; transform: none; clip-path: none; }
+        89% { opacity: .9; transform: translate(-4px, 1px); clip-path: inset(8% 0 72% 0); }
+        91% { opacity: .9; transform: translate(5px, -2px); clip-path: inset(55% 0 20% 0); }
+        93% { opacity: .9; transform: translate(-2px, 0); clip-path: inset(30% 0 48% 0); }
+        95% { opacity: 0; }
+      }
+      @keyframes glitchB {
+        0%, 88%, 100% { opacity: 0; transform: none; clip-path: none; }
+        89% { opacity: .9; transform: translate(4px, -1px); clip-path: inset(62% 0 10% 0); }
+        92% { opacity: .9; transform: translate(-5px, 2px); clip-path: inset(15% 0 60% 0); }
+        94% { opacity: .9; transform: translate(3px, 0); clip-path: inset(40% 0 35% 0); }
+        96% { opacity: 0; }
+      }
+      .sub {
+        margin: 28px 0 0; font: 500 clamp(12px, 1.6vw, 15px)/1.6 var(--mono);
+        letter-spacing: 0.3em; color: var(--fg); opacity: 0.9;
+        text-shadow: 0 0 12px rgba(0,0,0,0.9), 0 0 3px rgba(0,0,0,0.9);
+      }
+      .hint {
+        position: absolute; bottom: clamp(24px, 5vh, 44px); left: 0; right: 0;
+        display: flex; flex-direction: column; align-items: center; gap: 14px;
+        font: 500 10px/1 var(--mono); letter-spacing: 0.3em; color: var(--dim);
+      }
+      .hint .line { width: 1px; height: 44px; background: linear-gradient(var(--cyan), transparent); animation: drip 2.2s ease-in-out infinite; transform-origin: top; }
+      @keyframes drip { 0% { transform: scaleY(0); opacity: 1; } 60% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
+
+      /* ---------- sections ---------- */
+      section.block { padding: clamp(80px, 16vh, 180px) clamp(20px, 7vw, 120px); max-width: 1200px; margin: 0 auto; }
+      .label {
+        display: flex; align-items: center; gap: 14px;
+        font: 500 11px/1 var(--mono); letter-spacing: 0.3em; color: var(--cyan);
+        margin-bottom: clamp(32px, 6vh, 56px);
+      }
+      .label::after { content: ""; flex: 0 1 120px; height: 1px; background: linear-gradient(90deg, var(--cyan), transparent); }
+      .manifesto p { margin: 0; }
+      .manifesto .lead {
+        font-size: clamp(30px, 5.6vw, 72px); font-weight: 800; line-height: 1.2; letter-spacing: 0.02em;
+        margin-bottom: clamp(28px, 5vh, 48px);
+        background: linear-gradient(100deg, #fff 30%, var(--cyan) 60%, var(--magenta) 95%);
+        -webkit-background-clip: text; background-clip: text; color: transparent;
+        filter: drop-shadow(0 0 18px rgba(0, 240, 255, 0.25));
+      }
+      .manifesto .body p {
+        font-size: clamp(16px, 2.1vw, 24px); line-height: 2; font-weight: 500;
+        text-shadow: 0 0 18px rgba(0,0,0,0.9), 0 0 4px rgba(0,0,0,0.9);
+      }
+      .manifesto .en {
+        margin-top: clamp(28px, 5vh, 44px); max-width: 640px;
+        font: 400 12px/1.9 var(--mono); letter-spacing: 0.08em; color: var(--dim);
+        text-shadow: 0 0 10px rgba(0,0,0,0.9);
+      }
+
+      .panel {
+        position: relative; max-width: 720px;
+        background: rgba(5, 8, 14, 0.55);
+        -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+        border: 1px solid rgba(0, 240, 255, 0.18);
+        padding: clamp(24px, 4vw, 44px);
+      }
+      .panel::before, .panel::after {
+        content: ""; position: absolute; width: 18px; height: 18px; border: 2px solid var(--cyan);
+        filter: drop-shadow(0 0 6px var(--cyan));
+      }
+      .panel::before { top: -2px; left: -2px; border-right: 0; border-bottom: 0; }
+      .panel::after { bottom: -2px; right: -2px; border-left: 0; border-top: 0; border-color: var(--magenta); filter: drop-shadow(0 0 6px var(--magenta)); }
+      .panel .bar {
+        display: flex; justify-content: space-between; margin-bottom: 26px;
+        font: 500 10px/1 var(--mono); letter-spacing: 0.25em; color: var(--dim);
+      }
+      dl.profile { display: grid; grid-template-columns: max-content 1fr; gap: 22px 32px; margin: 0; }
+      dl.profile dt { font: 500 11px/1.9 var(--mono); letter-spacing: 0.2em; color: var(--cyan); white-space: nowrap; }
+      dl.profile dt span { display: block; font-family: var(--sans); font-size: 12px; letter-spacing: 0.1em; color: var(--dim); line-height: 1.4; }
+      dl.profile dd { margin: 0; font-size: clamp(15px, 1.8vw, 18px); line-height: 1.9; }
+
+      footer {
+        position: relative; z-index: 2;
+        display: flex; flex-direction: column; align-items: center; gap: 18px;
+        padding: 60px 20px 90px; color: var(--dim);
+        font: 500 10px/1 var(--mono); letter-spacing: 0.3em;
+      }
+      footer svg { height: 18px; width: auto; color: var(--fg); }
+
+      .hud {
+        position: fixed; left: clamp(16px, 4vw, 40px); bottom: 18px; z-index: 3;
+        font: 500 10px/1 var(--mono); letter-spacing: 0.2em; color: var(--dim);
+        pointer-events: none; white-space: pre;
+        background: rgba(5, 6, 10, 0.55); padding: 6px 8px;
+      }
+      .hud b { color: var(--cyan); font-weight: 500; }
+
+      /* ---------- reveal ---------- */
+      .js .reveal { opacity: 0; transform: translateY(24px); filter: blur(6px); transition: opacity 1s ease, transform 1s cubic-bezier(.2,.7,.2,1), filter 1s ease; transition-delay: calc(var(--i, 0) * 120ms); }
+      .js .reveal.in { opacity: 1; transform: none; filter: none; }
+
+      @media (max-width: 560px) {
+        dl.profile { grid-template-columns: 1fr; gap: 6px; }
+        dl.profile dd { margin-bottom: 14px; }
+        .hud { display: none; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        h1.glitch::before, h1.glitch::after, .dot, .hint .line { animation: none; }
+        .js .reveal { transition: none; }
+      }
     </style>
   </head>
   <body>
-    <div>
-      <div class="flex items-center justify-center w-screen h-[100svh] bg-black">
-        <div class="flex flex-col items-center justify-center gap-7">
-          <svg class="text-white h-4" width="60px" height="100px" viewBox="0 0 60 100" version="1.1" xmlns="http://www.w3.org/2000/svg"><g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd"><g transform="translate(-470, -450)" fill="currentColor"><path d="M470,550 L470,450 L530,450 L530,550 L470,550 Z M490,530 L510,530 L510,510 L490,510 L490,530 Z M490,490 L510,490 L510,470 L490,470 L490,490 Z"></path></g></g></svg>
-          <p class="text-gray-300 font-light">Hinosawa Software</p>
-        </div>
+    <canvas id="fluid" aria-hidden="true"></canvas>
+    <div class="scan" aria-hidden="true"></div>
+
+    <header class="top">
+      <div class="brand">
+        <svg viewBox="0 0 60 100" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M0,100 L0,0 L60,0 L60,100 Z M20,80 L40,80 L40,60 L20,60 Z M20,40 L40,40 L40,20 L20,20 Z"/></svg>
+        HINOSAWA
       </div>
-      <div class="relative flex items-center justify-center w-screen h-[100lvh] bg-white text-gray-600">
-        <table class="border-separate border-spacing-3 mx-2">
-          <tr>
-            <td class="text-right whitespace-nowrap">会社名</td>
-            <td>株式会社ひのさわソフトウェア</td>
-          </tr>
-          <tr>
-            <td class="text-right whitespace-nowrap">代表者</td>
-            <td>日野澤歓也</td>
-          </tr>
-          <tr>
-            <td class="text-right whitespace-nowrap">所在地</td>
-            <td>東京都江東区</td>
-          </tr>
-          <tr>
-            <td class="text-right whitespace-nowrap">事業内容</td>
-            <td>ソフトウェア開発</td>
-          </tr>
-        </table>
-        <div class="text-center absolute bottom-0 mb-4 text-gray-600">
-          <svg class="h-4" width="60px" height="100px" viewBox="0 0 60 100" version="1.1" xmlns="http://www.w3.org/2000/svg"><g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd"><g transform="translate(-470, -450)" fill="currentColor"><path d="M470,550 L470,450 L530,450 L530,550 L470,550 Z M490,530 L510,530 L510,510 L490,510 L490,530 Z M490,490 L510,490 L510,470 L490,470 L490,490 Z"></path></g></g></svg>
+      <div class="status"><span class="dot"></span>SYS.ONLINE</div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <svg class="mark" viewBox="0 0 60 100" role="img" aria-label="Hinosawa Software"><path fill="currentColor" fill-rule="evenodd" d="M0,100 L0,0 L60,0 L60,100 Z M20,80 L40,80 L40,60 L20,60 Z M20,40 L40,40 L40,20 L20,20 Z"/></svg>
+        <p class="kicker" data-scramble>HINOSAWA SOFTWARE</p>
+        <h1 class="glitch" data-text="形のないものに、&#10;かたちを。">形のないものに、
+かたちを。</h1>
+        <p class="sub" data-scramble>SHAPING THE FORMLESS.</p>
+        <div class="hint" aria-hidden="true">
+          <span>MOVE / TOUCH TO DISTURB THE FLOW</span>
+          <span class="line"></span>
         </div>
-      </div>
-    </div>
+      </section>
+
+      <section class="block manifesto">
+        <div class="label reveal" data-scramble>01 / MANIFESTO</div>
+        <p class="lead reveal">ソフトウェアは、流体だ。</p>
+        <div class="body">
+          <p class="reveal" style="--i:1">要求は揺らぎ、技術は流れ、</p>
+          <p class="reveal" style="--i:2">コードは絶えずそのかたちを変えていく。</p>
+          <p class="reveal" style="--i:3">私たちはその流れを読み、渦を整え、</p>
+          <p class="reveal" style="--i:4">確かな構造へと結晶させる。</p>
+        </div>
+        <p class="en reveal" style="--i:5">Software is fluid. Requirements shift, technology flows, and code never stops changing shape. We read the current, tame the turbulence, and crystallize it into structure that lasts.</p>
+      </section>
+
+      <section class="block">
+        <div class="label reveal" data-scramble>02 / PROFILE</div>
+        <div class="panel reveal" style="--i:1">
+          <div class="bar"><span>CORP.DATA</span><span>STATUS: ACTIVE</span></div>
+          <dl class="profile">
+            <dt>COMPANY<span>会社名</span></dt>
+            <dd>株式会社ひのさわソフトウェア</dd>
+            <dt>CEO<span>代表者</span></dt>
+            <dd>日野澤歓也</dd>
+            <dt>LOCATION<span>所在地</span></dt>
+            <dd>東京都江東区</dd>
+            <dt>BUSINESS<span>事業内容</span></dt>
+            <dd>ソフトウェア開発</dd>
+          </dl>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <svg viewBox="0 0 60 100" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M0,100 L0,0 L60,0 L60,100 Z M20,80 L40,80 L40,60 L20,60 Z M20,40 L40,40 L40,20 L20,20 Z"/></svg>
+      <span>© HINOSAWA SOFTWARE</span>
+    </footer>
+
+    <div class="hud" aria-hidden="true"></div>
+
+    <script>
+    (() => {
+      "use strict";
+      const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      /* ================= text effects ================= */
+      const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&*+=<>/\\|";
+      function scramble(el) {
+        if (el.dataset.done) return;
+        el.dataset.done = "1";
+        const final = el.textContent;
+        if (reduceMotion) return;
+        const start = performance.now(), dur = 900 + final.length * 25;
+        (function tick(now) {
+          const p = Math.min(1, (now - start) / dur);
+          let out = "";
+          for (let i = 0; i < final.length; i++) {
+            const c = final[i];
+            out += c === " " || i / final.length < p ? c : GLYPHS[(Math.random() * GLYPHS.length) | 0];
+          }
+          el.textContent = out;
+          if (p < 1) requestAnimationFrame(tick); else el.textContent = final;
+        })(start);
+      }
+      const io = new IntersectionObserver((entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          e.target.classList.add("in");
+          if (e.target.hasAttribute("data-scramble")) scramble(e.target);
+          io.unobserve(e.target);
+        }
+      }, { threshold: 0.2 });
+      document.querySelectorAll(".reveal, [data-scramble]").forEach((el) => io.observe(el));
+
+      /* ================= HUD ================= */
+      const hud = document.querySelector(".hud");
+      const t0 = performance.now();
+      function updateHud(now) {
+        const s = (now - t0) / 1000;
+        const mm = String(Math.floor(s / 60)).padStart(2, "0");
+        const ss = (s % 60).toFixed(2).padStart(5, "0");
+        const max = document.documentElement.scrollHeight - innerHeight;
+        const pct = String(Math.round(max > 0 ? (scrollY / max) * 100 : 0)).padStart(3, "0");
+        hud.innerHTML = `HNSW://FLOW  T+<b>${mm}:${ss}</b>  DEPTH <b>${pct}%</b>`;
+      }
+
+      /* ================= fluid simulation (WebGL2) ================= */
+      const canvas = document.getElementById("fluid");
+      const gl = canvas.getContext("webgl2", { alpha: false, depth: false, stencil: false, antialias: false, powerPreference: "high-performance" });
+      if (!gl || !gl.getExtension("EXT_color_buffer_float")) {
+        canvas.remove();
+        (function loop(now) { updateHud(now); requestAnimationFrame(loop); })(performance.now());
+        return;
+      }
+
+      const small = Math.min(innerWidth, innerHeight) < 700;
+      const CFG = {
+        simRes: 128,
+        dyeRes: small ? 512 : 1024,
+        dyeDissipation: 0.9,
+        velDissipation: 0.25,
+        pressure: 0.8,
+        pressureIters: 20,
+        curl: 28,
+        splatRadius: 0.22,
+        splatForce: 6000,
+      };
+      const PALETTE = [
+        [0.0, 0.85, 1.0],  // cyan
+        [1.0, 0.12, 0.78], // magenta
+        [0.45, 0.25, 1.0], // violet
+        [0.0, 0.55, 1.0],  // electric blue
+      ];
+      const lerp = (a, b, t) => a + (b - a) * t;
+      function paletteAt(t) {
+        const n = PALETTE.length, f = ((t % n) + n) % n, i = Math.floor(f), k = f - i;
+        const a = PALETTE[i], b = PALETTE[(i + 1) % n];
+        const s = k * k * (3 - 2 * k);
+        return [lerp(a[0], b[0], s), lerp(a[1], b[1], s), lerp(a[2], b[2], s)];
+      }
+      const scale = (c, m) => [c[0] * m, c[1] * m, c[2] * m];
+
+      const VS = `#version 300 es
+      precision highp float;
+      in vec2 aPos;
+      uniform vec2 texel;
+      out vec2 vUv, vL, vR, vT, vB;
+      void main() {
+        vUv = aPos * 0.5 + 0.5;
+        vL = vUv - vec2(texel.x, 0.0); vR = vUv + vec2(texel.x, 0.0);
+        vT = vUv + vec2(0.0, texel.y); vB = vUv - vec2(0.0, texel.y);
+        gl_Position = vec4(aPos, 0.0, 1.0);
+      }`;
+      const HEAD = `#version 300 es
+      precision highp float; precision highp sampler2D;
+      in vec2 vUv, vL, vR, vT, vB;
+      uniform vec2 texel;
+      out vec4 o;
+      `;
+      const FS = {
+        splat: `uniform sampler2D uTarget; uniform float aspect; uniform vec3 color; uniform vec2 point; uniform float radius;
+          void main() { vec2 p = vUv - point; p.x *= aspect; vec3 s = exp(-dot(p, p) / radius) * color; o = vec4(texture(uTarget, vUv).xyz + s, 1.0); }`,
+        advect: `uniform sampler2D uVelocity, uSource; uniform float dt, dissipation;
+          void main() { vec2 c = vUv - dt * texture(uVelocity, vUv).xy * texel; o = texture(uSource, c) / (1.0 + dissipation * dt); }`,
+        divergence: `uniform sampler2D uVelocity;
+          void main() {
+            float L = texture(uVelocity, vL).x, R = texture(uVelocity, vR).x, T = texture(uVelocity, vT).y, B = texture(uVelocity, vB).y;
+            vec2 C = texture(uVelocity, vUv).xy;
+            if (vL.x < 0.0) L = -C.x; if (vR.x > 1.0) R = -C.x; if (vT.y > 1.0) T = -C.y; if (vB.y < 0.0) B = -C.y;
+            o = vec4(0.5 * (R - L + T - B), 0.0, 0.0, 1.0);
+          }`,
+        curl: `uniform sampler2D uVelocity;
+          void main() {
+            float L = texture(uVelocity, vL).y, R = texture(uVelocity, vR).y, T = texture(uVelocity, vT).x, B = texture(uVelocity, vB).x;
+            o = vec4(0.5 * (R - L - T + B), 0.0, 0.0, 1.0);
+          }`,
+        vorticity: `uniform sampler2D uVelocity, uCurl; uniform float curl, dt;
+          void main() {
+            float L = texture(uCurl, vL).x, R = texture(uCurl, vR).x, T = texture(uCurl, vT).x, B = texture(uCurl, vB).x, C = texture(uCurl, vUv).x;
+            vec2 f = 0.5 * vec2(abs(T) - abs(B), abs(R) - abs(L));
+            f /= length(f) + 1e-4; f *= curl * C; f.y *= -1.0;
+            vec2 v = texture(uVelocity, vUv).xy + f * dt;
+            o = vec4(clamp(v, -1000.0, 1000.0), 0.0, 1.0);
+          }`,
+        pressure: `uniform sampler2D uPressure, uDivergence;
+          void main() {
+            float L = texture(uPressure, vL).x, R = texture(uPressure, vR).x, T = texture(uPressure, vT).x, B = texture(uPressure, vB).x;
+            o = vec4((L + R + B + T - texture(uDivergence, vUv).x) * 0.25, 0.0, 0.0, 1.0);
+          }`,
+        gradient: `uniform sampler2D uPressure, uVelocity;
+          void main() {
+            float L = texture(uPressure, vL).x, R = texture(uPressure, vR).x, T = texture(uPressure, vT).x, B = texture(uPressure, vB).x;
+            o = vec4(texture(uVelocity, vUv).xy - vec2(R - L, T - B), 0.0, 1.0);
+          }`,
+        fade: `uniform sampler2D uTex; uniform float value; void main() { o = value * texture(uTex, vUv); }`,
+        display: `uniform sampler2D uTex; uniform float time, grid, px;
+          float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+          void main() {
+            vec3 c = texture(uTex, vUv).rgb;
+            float l = length(texture(uTex, vL).rgb), r = length(texture(uTex, vR).rgb);
+            float t = length(texture(uTex, vT).rgb), b = length(texture(uTex, vB).rgb);
+            float dx = r - l, dy = t - b;
+            vec3 n = normalize(vec3(dx, dy, length(texel)));
+            c *= clamp(dot(n, vec3(0.0, 0.0, 1.0)) + 0.7, 0.7, 1.0);
+            float lum = dot(c, vec3(0.333));
+            vec3 col = 1.0 - exp(-c * 1.2);
+            col = mix(col, col / (1.0 + max(max(col.r, col.g), col.b)), 0.45);
+            float edge = clamp(length(vec2(dx, dy)) * 4.0, 0.0, 1.0);
+            col += edge * vec3(0.55, 0.95, 1.0) * 0.35;
+            vec2 d = (0.5 - abs(fract(gl_FragCoord.xy / grid) - 0.5)) * grid;
+            float line = 1.0 - smoothstep(0.0, px, min(d.x, d.y));
+            col += line * (0.03 + min(lum, 1.0) * 0.5) * vec3(0.2, 0.8, 1.0);
+            col *= 0.92 + 0.08 * sin(gl_FragCoord.y * 1.5708 / px);
+            vec2 q = vUv - 0.5; col *= 1.0 - dot(q, q) * 0.9;
+            col += (hash(gl_FragCoord.xy + fract(time) * 97.0) - 0.5) * 0.035;
+            col += vec3(0.008, 0.01, 0.02);
+            o = vec4(max(col, 0.0), 1.0);
+          }`,
+      };
+
+      function compile(type, src) {
+        const s = gl.createShader(type);
+        gl.shaderSource(s, src); gl.compileShader(s);
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+        return s;
+      }
+      const vs = compile(gl.VERTEX_SHADER, VS);
+      function program(fs) {
+        const p = gl.createProgram();
+        gl.attachShader(p, vs); gl.attachShader(p, compile(gl.FRAGMENT_SHADER, HEAD + fs));
+        gl.bindAttribLocation(p, 0, "aPos"); gl.linkProgram(p);
+        if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+        const u = {};
+        for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) {
+          const name = gl.getActiveUniform(p, i).name;
+          u[name] = gl.getUniformLocation(p, name);
+        }
+        return { u, use() { gl.useProgram(p); return u; } };
+      }
+      const P = {};
+      for (const k in FS) P[k] = program(FS[k]);
+
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, -1, 1, 1, 1, 1, -1]), gl.STATIC_DRAW);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array([0, 1, 2, 0, 2, 3]), gl.STATIC_DRAW);
+      gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      gl.enableVertexAttribArray(0);
+
+      function blit(target) {
+        if (target) { gl.bindFramebuffer(gl.FRAMEBUFFER, target.fbo); gl.viewport(0, 0, target.w, target.h); }
+        else { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height); }
+        gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
+      }
+      function fbo(w, h, ifmt, fmt, filter) {
+        gl.activeTexture(gl.TEXTURE0);
+        const tex = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texImage2D(gl.TEXTURE_2D, 0, ifmt, w, h, 0, fmt, gl.HALF_FLOAT, null);
+        const f = gl.createFramebuffer();
+        gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+        if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error("fbo incomplete");
+        gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+        return { fbo: f, w, h, texel: [1 / w, 1 / h], attach(i) { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex); return i; } };
+      }
+      function doubleFbo(...a) {
+        let r = fbo(...a), w = fbo(...a);
+        return { get read() { return r; }, get write() { return w; }, swap() { [r, w] = [w, r]; }, texel: r.texel };
+      }
+      function res(base) {
+        let a = gl.drawingBufferWidth / gl.drawingBufferHeight;
+        if (a < 1) a = 1 / a;
+        const mn = Math.round(base), mx = Math.round(base * a);
+        return gl.drawingBufferWidth > gl.drawingBufferHeight ? [mx, mn] : [mn, mx];
+      }
+
+      let dye, vel, div, curlT, pres, simKey = "";
+      function resize() {
+        const dpr = Math.min(devicePixelRatio || 1, 1.5);
+        const w = Math.max(1, Math.round(canvas.clientWidth * dpr)), h = Math.max(1, Math.round(canvas.clientHeight * dpr));
+        if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+        const s = res(CFG.simRes), d = res(CFG.dyeRes), key = s.join("x") + d.join("x");
+        if (key === simKey) return;
+        simKey = key;
+        dye = doubleFbo(d[0], d[1], gl.RGBA16F, gl.RGBA, gl.LINEAR);
+        vel = doubleFbo(s[0], s[1], gl.RG16F, gl.RG, gl.LINEAR);
+        div = fbo(s[0], s[1], gl.R16F, gl.RED, gl.NEAREST);
+        curlT = fbo(s[0], s[1], gl.R16F, gl.RED, gl.NEAREST);
+        pres = doubleFbo(s[0], s[1], gl.R16F, gl.RED, gl.NEAREST);
+      }
+      try { resize(); } catch (e) { canvas.remove(); return; }
+
+      const aspect = () => canvas.width / canvas.height;
+      function splat(x, y, dx, dy, color, radiusMul = 1) {
+        let r = (CFG.splatRadius / 100) * radiusMul;
+        if (aspect() > 1) r *= aspect(); else r *= Math.max(aspect(), 0.55);
+        let u = P.splat.use();
+        gl.uniform1i(u.uTarget, vel.read.attach(0));
+        gl.uniform1f(u.aspect, aspect());
+        gl.uniform2f(u.point, x, y);
+        gl.uniform3f(u.color, dx, dy, 0);
+        gl.uniform1f(u.radius, r);
+        blit(vel.write); vel.swap();
+        gl.uniform1i(u.uTarget, dye.read.attach(0));
+        gl.uniform3f(u.color, color[0], color[1], color[2]);
+        blit(dye.write); dye.swap();
+      }
+      function burst(x, y, color, n = 1, force = 1) {
+        for (let i = 0; i < n; i++) {
+          const a = Math.random() * Math.PI * 2, f = (600 + Math.random() * 900) * force;
+          splat(x, y, Math.cos(a) * f, Math.sin(a) * f, color, 1.2);
+        }
+      }
+      function bigBang() {
+        const n = 8;
+        for (let i = 0; i < n; i++) {
+          const a = (i / n) * Math.PI * 2 + 0.3, f = 1400;
+          const c = scale(PALETTE[i % 2], aspect() < 1 ? 0.55 : 1.0);
+          splat(0.5 + Math.cos(a) * 0.04, 0.55 + Math.sin(a) * 0.04, Math.cos(a) * f, Math.sin(a) * f, c, 1.4);
+        }
+      }
+
+      function step(dt) {
+        let u;
+        u = P.curl.use(); gl.uniform2fv(u.texel, vel.texel);
+        gl.uniform1i(u.uVelocity, vel.read.attach(0)); blit(curlT);
+
+        u = P.vorticity.use(); gl.uniform2fv(u.texel, vel.texel);
+        gl.uniform1i(u.uVelocity, vel.read.attach(0)); gl.uniform1i(u.uCurl, curlT.attach(1));
+        gl.uniform1f(u.curl, CFG.curl); gl.uniform1f(u.dt, dt); blit(vel.write); vel.swap();
+
+        u = P.divergence.use(); gl.uniform2fv(u.texel, vel.texel);
+        gl.uniform1i(u.uVelocity, vel.read.attach(0)); blit(div);
+
+        u = P.fade.use(); gl.uniform1i(u.uTex, pres.read.attach(0)); gl.uniform1f(u.value, CFG.pressure);
+        blit(pres.write); pres.swap();
+
+        u = P.pressure.use(); gl.uniform2fv(u.texel, vel.texel); gl.uniform1i(u.uDivergence, div.attach(0));
+        for (let i = 0; i < CFG.pressureIters; i++) { gl.uniform1i(u.uPressure, pres.read.attach(1)); blit(pres.write); pres.swap(); }
+
+        u = P.gradient.use(); gl.uniform2fv(u.texel, vel.texel);
+        gl.uniform1i(u.uPressure, pres.read.attach(0)); gl.uniform1i(u.uVelocity, vel.read.attach(1));
+        blit(vel.write); vel.swap();
+
+        u = P.advect.use(); gl.uniform2fv(u.texel, vel.texel); gl.uniform1f(u.dt, dt);
+        gl.uniform1i(u.uVelocity, vel.read.attach(0)); gl.uniform1i(u.uSource, vel.read.attach(0));
+        gl.uniform1f(u.dissipation, CFG.velDissipation); blit(vel.write); vel.swap();
+
+        gl.uniform1i(u.uVelocity, vel.read.attach(0)); gl.uniform1i(u.uSource, dye.read.attach(1));
+        gl.uniform1f(u.dissipation, CFG.dyeDissipation); blit(dye.write); dye.swap();
+      }
+      function render(time) {
+        const dpr = canvas.width / Math.max(1, canvas.clientWidth);
+        const u = P.display.use();
+        gl.uniform2fv(u.texel, dye.texel);
+        gl.uniform1i(u.uTex, dye.read.attach(0));
+        gl.uniform1f(u.time, time);
+        gl.uniform1f(u.grid, 48 * dpr);
+        gl.uniform1f(u.px, Math.max(1, dpr));
+        blit(null);
+      }
+
+      /* ---------- input ---------- */
+      const ptr = { x: 0, y: 0, px: 0, py: 0, ready: false, moved: false };
+      let lastInput = -1e9, scrollDelta = 0, lastScroll = scrollY;
+      function move(cx, cy) {
+        const x = cx / innerWidth, y = 1 - cy / innerHeight;
+        if (!ptr.ready) { ptr.px = ptr.x = x; ptr.py = ptr.y = y; ptr.ready = true; return; }
+        ptr.x = x; ptr.y = y; ptr.moved = true; lastInput = performance.now();
+      }
+      addEventListener("pointermove", (e) => { if (e.pointerType !== "touch") move(e.clientX, e.clientY); }, { passive: true });
+      addEventListener("pointerdown", (e) => {
+        const x = e.clientX / innerWidth, y = 1 - e.clientY / innerHeight;
+        burst(x, y, scale(paletteAt(performance.now() / 1500), 1.4), 2);
+        lastInput = performance.now();
+      }, { passive: true });
+      addEventListener("touchstart", (e) => { ptr.ready = false; const t = e.touches[0]; move(t.clientX, t.clientY); }, { passive: true });
+      addEventListener("touchmove", (e) => { const t = e.touches[0]; move(t.clientX, t.clientY); }, { passive: true });
+      addEventListener("scroll", () => { scrollDelta += scrollY - lastScroll; lastScroll = scrollY; }, { passive: true });
+      addEventListener("resize", () => { try { resize(); } catch (e) {} });
+
+      /* ---------- loop ---------- */
+      let last = performance.now(), nextBurst = last + 2500;
+      if (!reduceMotion) bigBang();
+      function frame(now) {
+        const dt = Math.min((now - last) / 1000, 1 / 60);
+        last = now;
+        const t = now / 1000;
+        const a = aspect();
+
+        if (ptr.moved) {
+          let dx = ptr.x - ptr.px, dy = ptr.y - ptr.py;
+          if (a < 1) dx *= a; else dy /= a;
+          splat(ptr.x, ptr.y, dx * CFG.splatForce, dy * CFG.splatForce, scale(paletteAt(t * 0.6), 0.22));
+          ptr.px = ptr.x; ptr.py = ptr.y; ptr.moved = false;
+        }
+
+        if (!reduceMotion) {
+          // a slow wandering current: the "ghost" that keeps the field alive
+          const ex = 0.5 + 0.33 * Math.sin(t * 0.31), ey = 0.5 + 0.3 * Math.sin(t * 0.47 + 1.3);
+          const vx = 0.33 * 0.31 * Math.cos(t * 0.31), vy = 0.3 * 0.47 * Math.cos(t * 0.47 + 1.3);
+          splat(ex, ey, vx * 900, vy * 900, scale(paletteAt(t * 0.15), 0.035), 0.8);
+
+          // scroll stirs the fluid in the direction the page travels
+          if (Math.abs(scrollDelta) > 0.5) {
+            const f = (scrollDelta / innerHeight) * CFG.splatForce * 0.9;
+            for (let i = 0; i < 2; i++) {
+              splat(0.1 + Math.random() * 0.8, 0.2 + Math.random() * 0.6, (Math.random() - 0.5) * Math.abs(f) * 0.4, f,
+                scale(paletteAt(t * 0.4 + i * 1.5), 0.12));
+            }
+          }
+
+          // occasional pulses when the visitor is idle
+          if (now > nextBurst) {
+            if (now - lastInput > 2500) {
+              const c = scale(PALETTE[(Math.random() * PALETTE.length) | 0], 1.3);
+              burst(0.15 + Math.random() * 0.7, 0.15 + Math.random() * 0.7, c, 1 + ((Math.random() * 2) | 0));
+            }
+            nextBurst = now + 2600 + Math.random() * 2600;
+          }
+        }
+        scrollDelta = 0;
+
+        step(dt);
+        render(t);
+        updateHud(now);
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    })();
+    </script>
   </body>
 </html>
