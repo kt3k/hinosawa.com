@@ -15,325 +15,132 @@
     <style>
       :root {
         --bg: #05060a;
-        --fg: #e8f6ff;
-        --dim: rgba(200, 230, 255, 0.55);
         --cyan: #00f0ff;
         --magenta: #ff2bd6;
-        --violet: #7a5cff;
+        --dim: rgba(200, 230, 255, 0.6);
         --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
         --sans: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", Meiryo, system-ui, sans-serif;
       }
       *, *::before, *::after { box-sizing: border-box; }
       html, body { margin: 0; padding: 0; }
-      html { background: var(--bg); color: var(--fg); font-family: var(--sans); -webkit-text-size-adjust: 100%; }
+      html { background: var(--bg); color: #e8f6ff; font-family: var(--sans); }
       body {
-        min-height: 100vh;
         overflow-x: hidden;
         background:
           radial-gradient(60vmax 60vmax at 20% 30%, rgba(0, 240, 255, 0.10), transparent 60%),
           radial-gradient(50vmax 50vmax at 80% 70%, rgba(255, 43, 214, 0.10), transparent 60%),
           var(--bg);
       }
-      ::selection { background: var(--magenta); color: #000; }
+      .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-      /* ---------- background layers ---------- */
-      #fluid {
-        position: fixed; inset: 0;
-        width: 100vw; height: 100lvh;
-        display: block; z-index: 0;
-      }
+      #fluid { position: fixed; inset: 0; width: 100vw; height: 100lvh; display: block; z-index: 0; }
       .scan {
         position: fixed; inset: 0; z-index: 1; pointer-events: none;
         background: repeating-linear-gradient(to bottom, rgba(255,255,255,0.025) 0 1px, transparent 1px 3px);
         mix-blend-mode: overlay;
       }
-      main, header.top, .hud { position: relative; z-index: 2; }
 
-      /* ---------- header ---------- */
-      header.top {
-        position: absolute; top: 0; left: 0; right: 0;
-        display: flex; justify-content: space-between; align-items: center;
-        padding: 20px clamp(16px, 4vw, 40px);
-        font: 500 11px/1 var(--mono); letter-spacing: 0.2em; color: var(--dim);
-        pointer-events: none;
-      }
-      header.top .brand { display: flex; align-items: center; gap: 12px; color: var(--fg); }
-      header.top .brand svg { height: 16px; width: auto; }
-      .status { display: flex; align-items: center; gap: 10px; }
-      .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 10px var(--cyan); animation: blink 1.6s steps(2) infinite; }
-      @keyframes blink { 50% { opacity: 0.2; } }
+      /* the scroll distance is the timeline: chaos -> flow -> crystal */
+      .track { height: 420vh; }
+      .nogl .track { height: 100svh; }
 
-      /* ---------- hero ---------- */
-      .hero {
-        height: 100svh; min-height: 560px;
-        display: flex; flex-direction: column; align-items: center; justify-content: center;
-        text-align: center; padding: 0 20px; position: relative;
+      /* no-text scroll cue */
+      .cue {
+        position: fixed; left: 50%; bottom: 28px; z-index: 2; pointer-events: none;
+        width: 1px; height: 56px; transform: translateX(-50%);
+        transition: opacity 0.6s;
       }
-      .hero .mark { height: 44px; width: auto; color: #fff; filter: drop-shadow(0 0 12px rgba(0,240,255,0.7)); margin-bottom: clamp(28px, 5vh, 48px); }
-      .kicker {
-        font: 500 11px/1 var(--mono); letter-spacing: 0.35em; color: var(--cyan);
-        margin: 0 0 22px; text-shadow: 0 0 12px rgba(0,240,255,0.6);
+      .cue::before {
+        content: ""; position: absolute; inset: 0;
+        background: linear-gradient(var(--cyan), transparent);
+        transform-origin: top; animation: drip 2.2s ease-in-out infinite;
       }
-      h1.glitch {
-        position: relative; margin: 0;
-        font-size: clamp(36px, 8.2vw, 104px); font-weight: 800; line-height: 1.12; letter-spacing: 0.02em;
-        white-space: pre-line;
-        text-shadow: 0 0 2px rgba(255,255,255,0.8), 0 0 24px rgba(0, 240, 255, 0.35), 0 0 40px rgba(0,0,0,0.85), 0 0 12px rgba(0,0,0,0.6);
-      }
-      h1.glitch::before, h1.glitch::after {
-        content: attr(data-text); position: absolute; inset: 0; white-space: pre-line; pointer-events: none;
-      }
-      h1.glitch::before { color: var(--cyan); mix-blend-mode: screen; animation: glitchA 5s infinite steps(1); opacity: 0; }
-      h1.glitch::after { color: var(--magenta); mix-blend-mode: screen; animation: glitchB 5s infinite steps(1); opacity: 0; }
-      @keyframes glitchA {
-        0%, 88%, 100% { opacity: 0; transform: none; clip-path: none; }
-        89% { opacity: .9; transform: translate(-4px, 1px); clip-path: inset(8% 0 72% 0); }
-        91% { opacity: .9; transform: translate(5px, -2px); clip-path: inset(55% 0 20% 0); }
-        93% { opacity: .9; transform: translate(-2px, 0); clip-path: inset(30% 0 48% 0); }
-        95% { opacity: 0; }
-      }
-      @keyframes glitchB {
-        0%, 88%, 100% { opacity: 0; transform: none; clip-path: none; }
-        89% { opacity: .9; transform: translate(4px, -1px); clip-path: inset(62% 0 10% 0); }
-        92% { opacity: .9; transform: translate(-5px, 2px); clip-path: inset(15% 0 60% 0); }
-        94% { opacity: .9; transform: translate(3px, 0); clip-path: inset(40% 0 35% 0); }
-        96% { opacity: 0; }
-      }
-      .sub {
-        margin: 28px 0 0; font: 500 clamp(12px, 1.6vw, 15px)/1.6 var(--mono);
-        letter-spacing: 0.3em; color: var(--fg); opacity: 0.9;
-        text-shadow: 0 0 12px rgba(0,0,0,0.9), 0 0 3px rgba(0,0,0,0.9);
-      }
-      .hint {
-        position: absolute; bottom: clamp(24px, 5vh, 44px); left: 0; right: 0;
-        display: flex; flex-direction: column; align-items: center; gap: 14px;
-        font: 500 10px/1 var(--mono); letter-spacing: 0.3em; color: var(--dim);
-      }
-      .hint .line { width: 1px; height: 44px; background: linear-gradient(var(--cyan), transparent); animation: drip 2.2s ease-in-out infinite; transform-origin: top; }
       @keyframes drip { 0% { transform: scaleY(0); opacity: 1; } 60% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
 
-      /* ---------- sections ---------- */
-      section.block { padding: clamp(80px, 16vh, 180px) clamp(20px, 7vw, 120px); max-width: 1200px; margin: 0 auto; }
-      .label {
-        display: flex; align-items: center; gap: 14px;
-        font: 500 11px/1 var(--mono); letter-spacing: 0.3em; color: var(--cyan);
-        margin-bottom: clamp(32px, 6vh, 56px);
+      /* three-act progress rail */
+      .rail {
+        position: fixed; right: clamp(14px, 3vw, 32px); top: 50%; z-index: 2;
+        height: 120px; width: 2px; transform: translateY(-50%);
+        background: rgba(200, 230, 255, 0.12); pointer-events: none;
       }
-      .label::after { content: ""; flex: 0 1 120px; height: 1px; background: linear-gradient(90deg, var(--cyan), transparent); }
-      .manifesto p { margin: 0; }
-      .manifesto .lead {
-        font-size: clamp(30px, 5.6vw, 72px); font-weight: 800; line-height: 1.2; letter-spacing: 0.02em;
-        margin-bottom: clamp(28px, 5vh, 48px);
-        background: linear-gradient(100deg, #fff 30%, var(--cyan) 60%, var(--magenta) 95%);
-        -webkit-background-clip: text; background-clip: text; color: transparent;
-        filter: drop-shadow(0 0 18px rgba(0, 240, 255, 0.25));
-      }
-      .manifesto .body p {
-        font-size: clamp(16px, 2.1vw, 24px); line-height: 2; font-weight: 500;
-        text-shadow: 0 0 18px rgba(0,0,0,0.9), 0 0 4px rgba(0,0,0,0.9);
-      }
-      .manifesto .en {
-        margin-top: clamp(28px, 5vh, 44px); max-width: 640px;
-        font: 400 12px/1.9 var(--mono); letter-spacing: 0.08em; color: var(--dim);
-        text-shadow: 0 0 10px rgba(0,0,0,0.9);
-      }
+      .rail .fill { position: absolute; left: 0; top: 0; width: 100%; height: 0; background: linear-gradient(var(--cyan), var(--magenta)); box-shadow: 0 0 8px var(--cyan); }
+      .rail i { position: absolute; left: -3px; width: 8px; height: 2px; background: rgba(200, 230, 255, 0.35); }
+      .rail i:nth-child(1) { top: 0; } .rail i:nth-child(2) { top: 50%; } .rail i:nth-child(3) { top: 100%; }
+      .nogl .rail, .nogl .cue { display: none; }
 
-      .panel {
-        position: relative; max-width: 720px;
-        background: rgba(5, 8, 14, 0.55);
-        -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
-        border: 1px solid rgba(0, 240, 255, 0.18);
-        padding: clamp(24px, 4vw, 44px);
+      /* static mark only when WebGL is unavailable */
+      .fallback-mark { display: none; }
+      .nogl .fallback-mark {
+        display: block; position: fixed; left: 50%; top: 45%; transform: translate(-50%, -50%);
+        height: 30vh; width: auto; color: #fff; filter: drop-shadow(0 0 18px rgba(0,240,255,0.6)); z-index: 2;
       }
-      .panel::before, .panel::after {
-        content: ""; position: absolute; width: 18px; height: 18px; border: 2px solid var(--cyan);
-        filter: drop-shadow(0 0 6px var(--cyan));
-      }
-      .panel::before { top: -2px; left: -2px; border-right: 0; border-bottom: 0; }
-      .panel::after { bottom: -2px; right: -2px; border-left: 0; border-top: 0; border-color: var(--magenta); filter: drop-shadow(0 0 6px var(--magenta)); }
-      .panel .bar {
-        display: flex; justify-content: space-between; margin-bottom: 26px;
-        font: 500 10px/1 var(--mono); letter-spacing: 0.25em; color: var(--dim);
-      }
-      dl.profile { display: grid; grid-template-columns: max-content 1fr; gap: 22px 32px; margin: 0; }
-      dl.profile dt { font: 500 11px/1.9 var(--mono); letter-spacing: 0.2em; color: var(--cyan); white-space: nowrap; }
-      dl.profile dt span { display: block; font-family: var(--sans); font-size: 12px; letter-spacing: 0.1em; color: var(--dim); line-height: 1.4; }
-      dl.profile dd { margin: 0; font-size: clamp(15px, 1.8vw, 18px); line-height: 1.9; }
 
       footer {
-        position: relative; z-index: 2;
-        display: flex; flex-direction: column; align-items: center; gap: 18px;
-        padding: 60px 20px 90px; color: var(--dim);
-        font: 500 10px/1 var(--mono); letter-spacing: 0.3em;
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 3;
+        padding: 0 20px clamp(18px, 4vh, 36px);
+        display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 22px;
+        font: 500 11px/1.8 var(--mono); letter-spacing: 0.12em; color: var(--dim);
+        text-shadow: 0 0 10px rgba(0,0,0,0.9);
+        transition: opacity 0.4s;
       }
-      footer svg { height: 18px; width: auto; color: var(--fg); }
+      footer span { white-space: nowrap; }
+      footer b { color: var(--cyan); font-weight: 500; margin-right: 8px; }
+      .js footer { opacity: 0; pointer-events: none; }
+      .js footer.on { opacity: 1; pointer-events: auto; }
+      .nogl footer { opacity: 1; pointer-events: auto; }
 
-      .hud {
-        position: fixed; left: clamp(16px, 4vw, 40px); bottom: 18px; z-index: 3;
-        font: 500 10px/1 var(--mono); letter-spacing: 0.2em; color: var(--dim);
-        pointer-events: none; white-space: pre;
-        background: rgba(5, 6, 10, 0.55); padding: 6px 8px;
-      }
-      .hud b { color: var(--cyan); font-weight: 500; }
-
-      /* ---------- reveal ---------- */
-      .js .reveal { opacity: 0; transform: translateY(24px); filter: blur(6px); transition: opacity 1s ease, transform 1s cubic-bezier(.2,.7,.2,1), filter 1s ease; transition-delay: calc(var(--i, 0) * 120ms); }
-      .js .reveal.in { opacity: 1; transform: none; filter: none; }
-
-      @media (max-width: 560px) {
-        dl.profile { grid-template-columns: 1fr; gap: 6px; }
-        dl.profile dd { margin-bottom: 14px; }
-        .hud { display: none; }
-      }
-      @media (prefers-reduced-motion: reduce) {
-        h1.glitch::before, h1.glitch::after, .dot, .hint .line { animation: none; }
-        .js .reveal { transition: none; }
-      }
+      @media (prefers-reduced-motion: reduce) { .cue::before { animation: none; } }
     </style>
   </head>
   <body>
     <canvas id="fluid" aria-hidden="true"></canvas>
     <div class="scan" aria-hidden="true"></div>
-
-    <header class="top">
-      <div class="brand">
-        <svg viewBox="0 0 60 100" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M0,100 L0,0 L60,0 L60,100 Z M20,80 L40,80 L40,60 L20,60 Z M20,40 L40,40 L40,20 L20,20 Z"/></svg>
-        HINOSAWA
-      </div>
-      <div class="status"><span class="dot"></span>SYS.ONLINE</div>
-    </header>
-
-    <main>
-      <section class="hero">
-        <svg class="mark" viewBox="0 0 60 100" role="img" aria-label="Hinosawa Software"><path fill="currentColor" fill-rule="evenodd" d="M0,100 L0,0 L60,0 L60,100 Z M20,80 L40,80 L40,60 L20,60 Z M20,40 L40,40 L40,20 L20,20 Z"/></svg>
-        <p class="kicker" data-scramble>HINOSAWA SOFTWARE</p>
-        <h1 class="glitch" data-text="形のないものに、&#10;かたちを。">形のないものに、
-かたちを。</h1>
-        <p class="sub" data-scramble>SHAPING THE FORMLESS.</p>
-        <div class="hint" aria-hidden="true">
-          <span>MOVE / TOUCH TO DISTURB THE FLOW</span>
-          <span class="line"></span>
-        </div>
-      </section>
-
-      <section class="block manifesto">
-        <div class="label reveal" data-scramble>01 / MANIFESTO</div>
-        <p class="lead reveal">ソフトウェアは、流体だ。</p>
-        <div class="body">
-          <p class="reveal" style="--i:1">要求は揺らぎ、技術は流れ、</p>
-          <p class="reveal" style="--i:2">コードは絶えずそのかたちを変えていく。</p>
-          <p class="reveal" style="--i:3">私たちはその流れを読み、渦を整え、</p>
-          <p class="reveal" style="--i:4">確かな構造へと結晶させる。</p>
-        </div>
-        <p class="en reveal" style="--i:5">Software is fluid. Requirements shift, technology flows, and code never stops changing shape. We read the current, tame the turbulence, and crystallize it into structure that lasts.</p>
-      </section>
-
-      <section class="block">
-        <div class="label reveal" data-scramble>02 / PROFILE</div>
-        <div class="panel reveal" style="--i:1">
-          <div class="bar"><span>CORP.DATA</span><span>STATUS: ACTIVE</span></div>
-          <dl class="profile">
-            <dt>COMPANY<span>会社名</span></dt>
-            <dd>株式会社ひのさわソフトウェア</dd>
-            <dt>CEO<span>代表者</span></dt>
-            <dd>日野澤歓也</dd>
-            <dt>LOCATION<span>所在地</span></dt>
-            <dd>東京都江東区</dd>
-            <dt>BUSINESS<span>事業内容</span></dt>
-            <dd>ソフトウェア開発</dd>
-          </dl>
-        </div>
-      </section>
-    </main>
-
+    <h1 class="sr">株式会社ひのさわソフトウェア — 形のないものに、かたちを。</h1>
+    <svg class="fallback-mark" viewBox="0 0 60 100" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M0,100 L0,0 L60,0 L60,100 Z M20,80 L40,80 L40,60 L20,60 Z M20,40 L40,40 L40,20 L20,20 Z"/></svg>
+    <div class="cue" aria-hidden="true"></div>
+    <div class="rail" aria-hidden="true"><i></i><i></i><i></i><span class="fill"></span></div>
+    <div class="track"></div>
     <footer>
-      <svg viewBox="0 0 60 100" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M0,100 L0,0 L60,0 L60,100 Z M20,80 L40,80 L40,60 L20,60 Z M20,40 L40,40 L40,20 L20,20 Z"/></svg>
-      <span>© HINOSAWA SOFTWARE</span>
+      <span><b>COMPANY</b>株式会社ひのさわソフトウェア</span>
+      <span><b>CEO</b>日野澤歓也</span>
+      <span><b>LOCATION</b>東京都江東区</span>
+      <span><b>BUSINESS</b>ソフトウェア開発</span>
     </footer>
-
-    <div class="hud" aria-hidden="true"></div>
 
     <script>
     (() => {
       "use strict";
       const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const root = document.documentElement;
+      const footer = document.querySelector("footer");
+      const cue = document.querySelector(".cue");
+      const railFill = document.querySelector(".rail .fill");
 
-      /* ================= text effects ================= */
-      const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&*+=<>/\\|";
-      function scramble(el) {
-        if (el.dataset.done) return;
-        el.dataset.done = "1";
-        const final = el.textContent;
-        if (reduceMotion) return;
-        const start = performance.now(), dur = 900 + final.length * 25;
-        (function tick(now) {
-          const p = Math.min(1, (now - start) / dur);
-          let out = "";
-          for (let i = 0; i < final.length; i++) {
-            const c = final[i];
-            out += c === " " || i / final.length < p ? c : GLYPHS[(Math.random() * GLYPHS.length) | 0];
-          }
-          el.textContent = out;
-          if (p < 1) requestAnimationFrame(tick); else el.textContent = final;
-        })(start);
-      }
-      const io = new IntersectionObserver((entries) => {
-        for (const e of entries) {
-          if (!e.isIntersecting) continue;
-          e.target.classList.add("in");
-          if (e.target.hasAttribute("data-scramble")) scramble(e.target);
-          io.unobserve(e.target);
-        }
-      }, { threshold: 0.2 });
-      document.querySelectorAll(".reveal, [data-scramble]").forEach((el) => io.observe(el));
+      const clamp01 = (x) => Math.min(1, Math.max(0, x));
+      const ss = (a, b, x) => { x = clamp01((x - a) / (b - a)); return x * x * (3 - 2 * x); };
+      const lerp = (a, b, t) => a + (b - a) * t;
 
-      /* ================= HUD ================= */
-      const hud = document.querySelector(".hud");
-      const t0 = performance.now();
-      function updateHud(now) {
-        const s = (now - t0) / 1000;
-        const mm = String(Math.floor(s / 60)).padStart(2, "0");
-        const ss = (s % 60).toFixed(2).padStart(5, "0");
-        const max = document.documentElement.scrollHeight - innerHeight;
-        const pct = String(Math.round(max > 0 ? (scrollY / max) * 100 : 0)).padStart(3, "0");
-        hud.innerHTML = `HNSW://FLOW  T+<b>${mm}:${ss}</b>  DEPTH <b>${pct}%</b>`;
+      function scrollProgress() {
+        const max = root.scrollHeight - innerHeight;
+        return max > 0 ? clamp01(scrollY / max) : 0;
       }
 
-      /* ================= fluid simulation (WebGL2) ================= */
+      /* ================= WebGL2 setup ================= */
       const canvas = document.getElementById("fluid");
       const gl = canvas.getContext("webgl2", { alpha: false, depth: false, stencil: false, antialias: false, powerPreference: "high-performance" });
-      if (!gl || !gl.getExtension("EXT_color_buffer_float")) {
-        canvas.remove();
-        (function loop(now) { updateHud(now); requestAnimationFrame(loop); })(performance.now());
-        return;
-      }
+      function noGL() { canvas.remove(); root.classList.add("nogl"); }
+      if (!gl || !gl.getExtension("EXT_color_buffer_float")) { noGL(); return; }
 
       const small = Math.min(innerWidth, innerHeight) < 700;
-      const CFG = {
-        simRes: 128,
-        dyeRes: small ? 512 : 1024,
-        dyeDissipation: 0.9,
-        velDissipation: 0.25,
-        pressure: 0.8,
-        pressureIters: 20,
-        curl: 28,
-        splatRadius: 0.22,
-        splatForce: 6000,
-      };
-      const PALETTE = [
-        [0.0, 0.85, 1.0],  // cyan
-        [1.0, 0.12, 0.78], // magenta
-        [0.45, 0.25, 1.0], // violet
-        [0.0, 0.55, 1.0],  // electric blue
-      ];
-      const lerp = (a, b, t) => a + (b - a) * t;
+      const CFG = { simRes: 128, dyeRes: small ? 512 : 1024, pressure: 0.8, pressureIters: 20, splatRadius: 0.22, splatForce: 6000 };
+      const CYAN = [0.0, 0.85, 1.0], MAGENTA = [1.0, 0.12, 0.78], VIOLET = [0.45, 0.25, 1.0], BLUE = [0.0, 0.55, 1.0];
+      const PALETTE = [CYAN, MAGENTA, VIOLET, BLUE];
+      const scale = (c, m) => [c[0] * m, c[1] * m, c[2] * m];
       function paletteAt(t) {
-        const n = PALETTE.length, f = ((t % n) + n) % n, i = Math.floor(f), k = f - i;
+        const n = PALETTE.length, f = ((t % n) + n) % n, i = Math.floor(f), k = f - i, s = k * k * (3 - 2 * k);
         const a = PALETTE[i], b = PALETTE[(i + 1) % n];
-        const s = k * k * (3 - 2 * k);
         return [lerp(a[0], b[0], s), lerp(a[1], b[1], s), lerp(a[2], b[2], s)];
       }
-      const scale = (c, m) => [c[0] * m, c[1] * m, c[2] * m];
 
       const VS = `#version 300 es
       precision highp float;
@@ -352,9 +159,25 @@
       uniform vec2 texel;
       out vec4 o;
       `;
+      // The logo is a 3x5 block glyph: a 60x100 slab with two 20x20 windows.
+      const LOGO = `
+      uniform vec3 logo; // origin.xy (px), block size (px)
+      uniform vec2 res;
+      float logoMask(vec2 uv) {
+        vec2 q = (uv * res - logo.xy) / logo.z;
+        if (q.x < 0.0 || q.y < 0.0 || q.x >= 3.0 || q.y >= 5.0) return 0.0;
+        vec2 b = floor(q);
+        if (b.x == 1.0 && (b.y == 1.0 || b.y == 3.0)) return 0.0;
+        return 1.0;
+      }
+      `;
+      const MELT = `
+      uniform float amount, dt;
+      float meltRate(float speed) { return (1.0 - amount) * 1.6 + smoothstep(60.0, 260.0, speed) * 6.0; }
+      `;
       const FS = {
         splat: `uniform sampler2D uTarget; uniform float aspect; uniform vec3 color; uniform vec2 point; uniform float radius;
-          void main() { vec2 p = vUv - point; p.x *= aspect; vec3 s = exp(-dot(p, p) / radius) * color; o = vec4(texture(uTarget, vUv).xyz + s, 1.0); }`,
+          void main() { vec2 p = vUv - point; p.x *= aspect; o = vec4(texture(uTarget, vUv).xyz + exp(-dot(p, p) / radius) * color, 1.0); }`,
         advect: `uniform sampler2D uVelocity, uSource; uniform float dt, dissipation;
           void main() { vec2 c = vUv - dt * texture(uVelocity, vUv).xy * texel; o = texture(uSource, c) / (1.0 + dissipation * dt); }`,
         divergence: `uniform sampler2D uVelocity;
@@ -374,8 +197,15 @@
             float L = texture(uCurl, vL).x, R = texture(uCurl, vR).x, T = texture(uCurl, vT).x, B = texture(uCurl, vB).x, C = texture(uCurl, vUv).x;
             vec2 f = 0.5 * vec2(abs(T) - abs(B), abs(R) - abs(L));
             f /= length(f) + 1e-4; f *= curl * C; f.y *= -1.0;
-            vec2 v = texture(uVelocity, vUv).xy + f * dt;
-            o = vec4(clamp(v, -1000.0, 1000.0), 0.0, 1.0);
+            o = vec4(clamp(texture(uVelocity, vUv).xy + f * dt, -1000.0, 1000.0), 0.0, 1.0);
+          }`,
+        // Act II: pull the field toward parallel lanes that alternate direction (divergence-free).
+        rectify: `uniform sampler2D uVelocity; uniform float k, U, lanes, time;
+          void main() {
+            vec2 v = texture(uVelocity, vUv).xy;
+            float s = clamp(sin(vUv.y * 3.14159265 * lanes) * 2.5, -1.0, 1.0);
+            vec2 target = vec2(U * s, U * 0.06 * sin(vUv.x * 9.0 - time * 1.3));
+            o = vec4(v + (target - v) * k, 0.0, 1.0);
           }`,
         pressure: `uniform sampler2D uPressure, uDivergence;
           void main() {
@@ -388,23 +218,73 @@
             o = vec4(texture(uVelocity, vUv).xy - vec2(R - L, T - B), 0.0, 1.0);
           }`,
         fade: `uniform sampler2D uTex; uniform float value; void main() { o = value * texture(uTex, vUv); }`,
-        display: `uniform sampler2D uTex; uniform float time, grid, px;
+        // Act III: dye that flows over the glyph is deposited into a crystal layer.
+        crystal: LOGO + MELT + `uniform sampler2D uCrys, uDye, uVel;
+          void main() {
+            vec3 k = texture(uCrys, vUv).rgb;
+            vec3 d = texture(uDye, vUv).rgb;
+            float s = length(texture(uVel, vUv).xy);
+            float m = logoMask(vUv);
+            k += m * d * amount * dt * 3.0;
+            vec2 cell = vec2(logo.z * 0.25) / res;
+            vec3 kn = max(max(texture(uCrys, vUv + vec2(cell.x, 0.0)).rgb, texture(uCrys, vUv - vec2(cell.x, 0.0)).rgb),
+                          max(texture(uCrys, vUv + vec2(0.0, cell.y)).rgb, texture(uCrys, vUv - vec2(0.0, cell.y)).rgb));
+            k += m * max(kn * 0.85 - k, 0.0) * amount * amount * dt * 1.6;
+            k = min(k, vec3(1.5));
+            k /= 1.0 + meltRate(s) * dt;
+            o = vec4(k, 1.0);
+          }`,
+        // Melting crystal returns its colour to the flow.
+        release: MELT + `uniform sampler2D uCrys, uDye, uVel;
+          void main() {
+            vec3 k = texture(uCrys, vUv).rgb;
+            float s = length(texture(uVel, vUv).xy);
+            float m = meltRate(s) * dt;
+            o = vec4(texture(uDye, vUv).rgb + k * (m / (1.0 + m)) * 0.9, 1.0);
+          }`,
+        display: LOGO + `uniform sampler2D uTex, uVel, uCrys; uniform float time, px, amount;
           float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
           void main() {
+            vec2 pix = vUv * res;
+            float cs = logo.z * 0.25;                // crystal cell = quarter of a glyph block
+            vec2 g = (pix - logo.xy) / cs;
+            vec2 ci = floor(g), f = fract(g);
+            vec2 cuv = (logo.xy + (ci + 0.5) * cs) / res;
+            float tile = step(0.08, f.x) * step(f.x, 0.92) * step(0.08, f.y) * step(f.y, 0.92);
+
             vec3 c = texture(uTex, vUv).rgb;
             float l = length(texture(uTex, vL).rgb), r = length(texture(uTex, vR).rgb);
             float t = length(texture(uTex, vT).rgb), b = length(texture(uTex, vB).rgb);
             float dx = r - l, dy = t - b;
             vec3 n = normalize(vec3(dx, dy, length(texel)));
             c *= clamp(dot(n, vec3(0.0, 0.0, 1.0)) + 0.7, 0.7, 1.0);
+
+            // as the field calms, the remaining fluid is sampled on the grid: analog -> digital
+            float speed = length(texture(uVel, vUv).xy);
+            float calm = 1.0 - smoothstep(40.0, 220.0, speed);
+            vec3 cq = texture(uTex, cuv).rgb * tile;
+            c = mix(c, cq, amount * calm * 0.6) * (1.0 - 0.55 * amount);
             float lum = dot(c, vec3(0.333));
+
             vec3 col = 1.0 - exp(-c * 1.2);
             col = mix(col, col / (1.0 + max(max(col.r, col.g), col.b)), 0.45);
-            float edge = clamp(length(vec2(dx, dy)) * 4.0, 0.0, 1.0);
-            col += edge * vec3(0.55, 0.95, 1.0) * 0.35;
-            vec2 d = (0.5 - abs(fract(gl_FragCoord.xy / grid) - 0.5)) * grid;
+            col += clamp(length(vec2(dx, dy)) * 4.0, 0.0, 1.0) * vec3(0.55, 0.95, 1.0) * 0.3 * (1.0 - amount);
+
+            // crystal blocks pop in one by one as their deposit crosses a per-cell threshold
+            vec3 k = texture(uCrys, cuv).rgb;
+            float kl = max(max(k.r, k.g), k.b);
+            float h = hash(ci);
+            float on = smoothstep(0.07 + h * 0.28, 0.11 + h * 0.28, kl);
+            float rim = 1.0 - step(0.17, f.x) * step(f.x, 0.83) * step(0.17, f.y) * step(f.y, 0.83);
+            vec3 kc = (1.0 - exp(-k * 2.4)) * 1.15 + rim * 0.18;
+            col = max(col, kc * on * tile);
+
+            // the lattice the fluid settles into
+            vec2 gg = g * 0.5, ff = fract(gg);
+            vec2 d = min(ff, 1.0 - ff) * cs * 2.0;
             float line = 1.0 - smoothstep(0.0, px, min(d.x, d.y));
-            col += line * (0.03 + min(lum, 1.0) * 0.5) * vec3(0.2, 0.8, 1.0);
+            col += line * (0.018 + amount * 0.05 + min(lum, 1.0) * 0.35) * vec3(0.2, 0.8, 1.0);
+
             col *= 0.92 + 0.08 * sin(gl_FragCoord.y * 1.5708 / px);
             vec2 q = vUv - 0.5; col *= 1.0 - dot(q, q) * 0.9;
             col += (hash(gl_FragCoord.xy + fract(time) * 97.0) - 0.5) * 0.035;
@@ -419,21 +299,22 @@
         if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
         return s;
       }
-      const vs = compile(gl.VERTEX_SHADER, VS);
-      function program(fs) {
-        const p = gl.createProgram();
-        gl.attachShader(p, vs); gl.attachShader(p, compile(gl.FRAGMENT_SHADER, HEAD + fs));
-        gl.bindAttribLocation(p, 0, "aPos"); gl.linkProgram(p);
-        if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
-        const u = {};
-        for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) {
-          const name = gl.getActiveUniform(p, i).name;
-          u[name] = gl.getUniformLocation(p, name);
-        }
-        return { u, use() { gl.useProgram(p); return u; } };
-      }
       const P = {};
-      for (const k in FS) P[k] = program(FS[k]);
+      try {
+        const vs = compile(gl.VERTEX_SHADER, VS);
+        for (const key in FS) {
+          const p = gl.createProgram();
+          gl.attachShader(p, vs); gl.attachShader(p, compile(gl.FRAGMENT_SHADER, HEAD + FS[key]));
+          gl.bindAttribLocation(p, 0, "aPos"); gl.linkProgram(p);
+          if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+          const u = {};
+          for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) {
+            const name = gl.getActiveUniform(p, i).name;
+            u[name] = gl.getUniformLocation(p, name);
+          }
+          P[key] = { use() { gl.useProgram(p); return u; } };
+        }
+      } catch (e) { console.error(e); noGL(); return; }
 
       gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, -1, 1, 1, 1, 1, -1]), gl.STATIC_DRAW);
@@ -467,34 +348,42 @@
         let r = fbo(...a), w = fbo(...a);
         return { get read() { return r; }, get write() { return w; }, swap() { [r, w] = [w, r]; }, texel: r.texel };
       }
-      function res(base) {
+      function gridRes(base) {
         let a = gl.drawingBufferWidth / gl.drawingBufferHeight;
         if (a < 1) a = 1 / a;
         const mn = Math.round(base), mx = Math.round(base * a);
         return gl.drawingBufferWidth > gl.drawingBufferHeight ? [mx, mn] : [mn, mx];
       }
 
-      let dye, vel, div, curlT, pres, simKey = "";
+      let dye, vel, div, curlT, pres, crys, simKey = "";
+      const logo = [0, 0, 1];
       function resize() {
         const dpr = Math.min(devicePixelRatio || 1, 1.5);
         const w = Math.max(1, Math.round(canvas.clientWidth * dpr)), h = Math.max(1, Math.round(canvas.clientHeight * dpr));
         if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
-        const s = res(CFG.simRes), d = res(CFG.dyeRes), key = s.join("x") + d.join("x");
+        // glyph: 3x5 blocks, centred, slightly above the middle
+        const lh = Math.min(h * 0.44, w * 0.85);
+        const block = Math.round(lh / 5 / 4) * 4;
+        logo[0] = Math.round(w / 2 - 1.5 * block);
+        logo[1] = Math.round(h * 0.52 - 2.5 * block);
+        logo[2] = block;
+        const s = gridRes(CFG.simRes), d = gridRes(CFG.dyeRes), key = s.join("x") + d.join("x");
         if (key === simKey) return;
         simKey = key;
         dye = doubleFbo(d[0], d[1], gl.RGBA16F, gl.RGBA, gl.LINEAR);
+        crys = doubleFbo(d[0], d[1], gl.RGBA16F, gl.RGBA, gl.LINEAR);
         vel = doubleFbo(s[0], s[1], gl.RG16F, gl.RG, gl.LINEAR);
         div = fbo(s[0], s[1], gl.R16F, gl.RED, gl.NEAREST);
         curlT = fbo(s[0], s[1], gl.R16F, gl.RED, gl.NEAREST);
         pres = doubleFbo(s[0], s[1], gl.R16F, gl.RED, gl.NEAREST);
       }
-      try { resize(); } catch (e) { canvas.remove(); return; }
+      try { resize(); } catch (e) { console.error(e); noGL(); return; }
 
       const aspect = () => canvas.width / canvas.height;
       function splat(x, y, dx, dy, color, radiusMul = 1) {
         let r = (CFG.splatRadius / 100) * radiusMul;
         if (aspect() > 1) r *= aspect(); else r *= Math.max(aspect(), 0.55);
-        let u = P.splat.use();
+        const u = P.splat.use();
         gl.uniform1i(u.uTarget, vel.read.attach(0));
         gl.uniform1f(u.aspect, aspect());
         gl.uniform2f(u.point, x, y);
@@ -505,29 +394,33 @@
         gl.uniform3f(u.color, color[0], color[1], color[2]);
         blit(dye.write); dye.swap();
       }
-      function burst(x, y, color, n = 1, force = 1) {
-        for (let i = 0; i < n; i++) {
-          const a = Math.random() * Math.PI * 2, f = (600 + Math.random() * 900) * force;
-          splat(x, y, Math.cos(a) * f, Math.sin(a) * f, color, 1.2);
-        }
-      }
-      function bigBang() {
-        const n = 8;
-        for (let i = 0; i < n; i++) {
-          const a = (i / n) * Math.PI * 2 + 0.3, f = 1400;
-          const c = scale(PALETTE[i % 2], aspect() < 1 ? 0.55 : 1.0);
-          splat(0.5 + Math.cos(a) * 0.04, 0.55 + Math.sin(a) * 0.04, Math.cos(a) * f, Math.sin(a) * f, c, 1.4);
-        }
-      }
 
-      function step(dt) {
+      /* ================= the three acts ================= */
+      // phase: 0 = chaos, 1 = flow (laminar lanes), 2 = crystal (the glyph)
+      function acts(phase) {
+        const crystal = ss(1.25, 1.9, phase);
+        return { chaos: 1 - ss(0.2, 1.0, phase), laminar: ss(0.35, 1.0, phase) * (1 - 0.35 * crystal), crystal };
+      }
+      const LANES = 6;
+
+      function step(dt, t, A) {
         let u;
         u = P.curl.use(); gl.uniform2fv(u.texel, vel.texel);
         gl.uniform1i(u.uVelocity, vel.read.attach(0)); blit(curlT);
 
         u = P.vorticity.use(); gl.uniform2fv(u.texel, vel.texel);
         gl.uniform1i(u.uVelocity, vel.read.attach(0)); gl.uniform1i(u.uCurl, curlT.attach(1));
-        gl.uniform1f(u.curl, CFG.curl); gl.uniform1f(u.dt, dt); blit(vel.write); vel.swap();
+        gl.uniform1f(u.curl, 4 + 38 * A.chaos + 6 * (1 - A.crystal)); gl.uniform1f(u.dt, dt); blit(vel.write); vel.swap();
+
+        if (A.laminar > 0.01) {
+          u = P.rectify.use();
+          gl.uniform1i(u.uVelocity, vel.read.attach(0));
+          gl.uniform1f(u.k, Math.min(1, A.laminar * dt * 2.8));
+          gl.uniform1f(u.U, 170 * (1 - 0.35 * A.crystal));
+          gl.uniform1f(u.lanes, LANES);
+          gl.uniform1f(u.time, t);
+          blit(vel.write); vel.swap();
+        }
 
         u = P.divergence.use(); gl.uniform2fv(u.texel, vel.texel);
         gl.uniform1i(u.uVelocity, vel.read.attach(0)); blit(div);
@@ -544,49 +437,86 @@
 
         u = P.advect.use(); gl.uniform2fv(u.texel, vel.texel); gl.uniform1f(u.dt, dt);
         gl.uniform1i(u.uVelocity, vel.read.attach(0)); gl.uniform1i(u.uSource, vel.read.attach(0));
-        gl.uniform1f(u.dissipation, CFG.velDissipation); blit(vel.write); vel.swap();
-
+        gl.uniform1f(u.dissipation, 0.2 + 0.6 * A.crystal); blit(vel.write); vel.swap();
         gl.uniform1i(u.uVelocity, vel.read.attach(0)); gl.uniform1i(u.uSource, dye.read.attach(1));
-        gl.uniform1f(u.dissipation, CFG.dyeDissipation); blit(dye.write); dye.swap();
+        gl.uniform1f(u.dissipation, 0.55 + 0.5 * A.crystal); blit(dye.write); dye.swap();
+
+        // crystal <-> fluid exchange
+        u = P.release.use();
+        gl.uniform1i(u.uCrys, crys.read.attach(0)); gl.uniform1i(u.uDye, dye.read.attach(1)); gl.uniform1i(u.uVel, vel.read.attach(2));
+        gl.uniform1f(u.amount, A.crystal); gl.uniform1f(u.dt, dt);
+        blit(dye.write); dye.swap();
+
+        u = P.crystal.use();
+        gl.uniform1i(u.uCrys, crys.read.attach(0)); gl.uniform1i(u.uDye, dye.read.attach(1)); gl.uniform1i(u.uVel, vel.read.attach(2));
+        gl.uniform1f(u.amount, A.crystal); gl.uniform1f(u.dt, dt);
+        gl.uniform3fv(u.logo, logo); gl.uniform2f(u.res, canvas.width, canvas.height);
+        blit(crys.write); crys.swap();
       }
-      function render(time) {
+      function render(t, A) {
         const dpr = canvas.width / Math.max(1, canvas.clientWidth);
         const u = P.display.use();
         gl.uniform2fv(u.texel, dye.texel);
         gl.uniform1i(u.uTex, dye.read.attach(0));
-        gl.uniform1f(u.time, time);
-        gl.uniform1f(u.grid, 48 * dpr);
+        gl.uniform1i(u.uVel, vel.read.attach(1));
+        gl.uniform1i(u.uCrys, crys.read.attach(2));
+        gl.uniform1f(u.time, t);
         gl.uniform1f(u.px, Math.max(1, dpr));
+        gl.uniform1f(u.amount, A.crystal);
+        gl.uniform3fv(u.logo, logo);
+        gl.uniform2f(u.res, canvas.width, canvas.height);
         blit(null);
       }
 
-      /* ---------- input ---------- */
+      /* ================= input ================= */
       const ptr = { x: 0, y: 0, px: 0, py: 0, ready: false, moved: false };
-      let lastInput = -1e9, scrollDelta = 0, lastScroll = scrollY;
+      let scrollDelta = 0, lastScroll = scrollY, userScrolled = false;
       function move(cx, cy) {
         const x = cx / innerWidth, y = 1 - cy / innerHeight;
         if (!ptr.ready) { ptr.px = ptr.x = x; ptr.py = ptr.y = y; ptr.ready = true; return; }
-        ptr.x = x; ptr.y = y; ptr.moved = true; lastInput = performance.now();
+        ptr.x = x; ptr.y = y; ptr.moved = true;
       }
       addEventListener("pointermove", (e) => { if (e.pointerType !== "touch") move(e.clientX, e.clientY); }, { passive: true });
       addEventListener("pointerdown", (e) => {
         const x = e.clientX / innerWidth, y = 1 - e.clientY / innerHeight;
-        burst(x, y, scale(paletteAt(performance.now() / 1500), 1.4), 2);
-        lastInput = performance.now();
+        for (let i = 0; i < 2; i++) {
+          const a = Math.random() * Math.PI * 2, f = 700 + Math.random() * 900;
+          splat(x, y, Math.cos(a) * f, Math.sin(a) * f, scale(paletteAt(performance.now() / 1500), 1.2), 1.2);
+        }
       }, { passive: true });
       addEventListener("touchstart", (e) => { ptr.ready = false; const t = e.touches[0]; move(t.clientX, t.clientY); }, { passive: true });
       addEventListener("touchmove", (e) => { const t = e.touches[0]; move(t.clientX, t.clientY); }, { passive: true });
-      addEventListener("scroll", () => { scrollDelta += scrollY - lastScroll; lastScroll = scrollY; }, { passive: true });
+      addEventListener("scroll", () => { scrollDelta += scrollY - lastScroll; lastScroll = scrollY; userScrolled = true; }, { passive: true });
       addEventListener("resize", () => { try { resize(); } catch (e) {} });
 
-      /* ---------- loop ---------- */
-      let last = performance.now(), nextBurst = last + 2500;
-      if (!reduceMotion) bigBang();
+      /* ================= loop ================= */
+      const start = performance.now();
+      // one unattended pass through the story on arrival, then the scroll takes over
+      function introPhase(s) {
+        if (reduceMotion) return 0;
+        if (s < 1.2) return 0;
+        if (s < 3.6) return ss(1.2, 3.6, s);
+        if (s < 6.4) return 1 + ss(3.6, 6.4, s);
+        if (s < 10.5) return 2;
+        if (s < 13) return 2 * (1 - ss(10.5, 13, s));
+        return 0;
+      }
+      let phase = 0, last = start, nextJet = start + 200, lane = 0;
+      const jets = [];
       function frame(now) {
         const dt = Math.min((now - last) / 1000, 1 / 60);
         last = now;
-        const t = now / 1000;
-        const a = aspect();
+        const t = now / 1000, a = aspect();
+
+        const sp = scrollProgress();
+        const scrollPhase = 2 * clamp01(sp / 0.82);
+        const target = Math.max(scrollPhase, userScrolled && sp > 0.02 ? 0 : introPhase((now - start) / 1000));
+        phase += (target - phase) * (1 - Math.exp(-dt * 2.2));
+        const A = acts(phase);
+
+        railFill.style.height = (sp * 100).toFixed(1) + "%";
+        cue.style.opacity = sp < 0.03 ? 1 : 0;
+        footer.classList.toggle("on", sp > 0.9);
 
         if (ptr.moved) {
           let dx = ptr.x - ptr.px, dy = ptr.y - ptr.py;
@@ -595,35 +525,39 @@
           ptr.px = ptr.x; ptr.py = ptr.y; ptr.moved = false;
         }
 
-        if (!reduceMotion) {
-          // a slow wandering current: the "ghost" that keeps the field alive
-          const ex = 0.5 + 0.33 * Math.sin(t * 0.31), ey = 0.5 + 0.3 * Math.sin(t * 0.47 + 1.3);
-          const vx = 0.33 * 0.31 * Math.cos(t * 0.31), vy = 0.3 * 0.47 * Math.cos(t * 0.47 + 1.3);
-          splat(ex, ey, vx * 900, vy * 900, scale(paletteAt(t * 0.15), 0.035), 0.8);
+        // Act I — chaos: jets fired from the edges collide in the middle
+        if (!reduceMotion && A.chaos > 0.05 && now > nextJet) {
+          const side = (Math.random() * 4) | 0, r = Math.random();
+          const pos = [[r, 0.02], [r, 0.98], [0.02, r], [0.98, r]][side];
+          const ang = Math.atan2(0.5 - pos[1], 0.5 - pos[0]) + (Math.random() - 0.5) * 1.2;
+          jets.push({ x: pos[0], y: pos[1], ang, until: now + 250 + Math.random() * 250,
+            color: PALETTE[(Math.random() * PALETTE.length) | 0], force: 900 + Math.random() * 900 });
+          nextJet = now + (220 + Math.random() * 420) / Math.max(0.25, A.chaos);
+        }
+        for (let i = jets.length - 1; i >= 0; i--) {
+          const j = jets[i];
+          if (now > j.until) { jets.splice(i, 1); continue; }
+          const f = j.force * Math.max(A.chaos, 0.2);
+          splat(j.x, j.y, Math.cos(j.ang) * f, Math.sin(j.ang) * f, scale(j.color, 0.5 * Math.max(A.chaos, 0.3)), 1.0);
+        }
 
-          // scroll stirs the fluid in the direction the page travels
-          if (Math.abs(scrollDelta) > 0.5) {
-            const f = (scrollDelta / innerHeight) * CFG.splatForce * 0.9;
-            for (let i = 0; i < 2; i++) {
-              splat(0.1 + Math.random() * 0.8, 0.2 + Math.random() * 0.6, (Math.random() - 0.5) * Math.abs(f) * 0.4, f,
-                scale(paletteAt(t * 0.4 + i * 1.5), 0.12));
-            }
+        // Act II — flow: alternating lanes are fed from both edges
+        if (A.laminar > 0.03) {
+          for (let n = 0; n < 2; n++) {
+            const i = lane++ % LANES, y = (i + 0.5) / LANES, right = i % 2 === 0;
+            splat(right ? 0.015 : 0.985, y, (right ? 1 : -1) * 320, 0, scale(right ? CYAN : MAGENTA, 0.38 * Math.min(1, A.laminar * 1.5)), 1.1);
           }
+        }
 
-          // occasional pulses when the visitor is idle
-          if (now > nextBurst) {
-            if (now - lastInput > 2500) {
-              const c = scale(PALETTE[(Math.random() * PALETTE.length) | 0], 1.3);
-              burst(0.15 + Math.random() * 0.7, 0.15 + Math.random() * 0.7, c, 1 + ((Math.random() * 2) | 0));
-            }
-            nextBurst = now + 2600 + Math.random() * 2600;
-          }
+        // scrolling stirs whatever is still liquid
+        if (!reduceMotion && Math.abs(scrollDelta) > 0.5 && A.crystal < 0.9) {
+          const f = (scrollDelta / innerHeight) * CFG.splatForce * 0.8 * (1 - A.crystal);
+          splat(0.1 + Math.random() * 0.8, 0.2 + Math.random() * 0.6, 0, f, scale(paletteAt(t * 0.4), 0.08));
         }
         scrollDelta = 0;
 
-        step(dt);
-        render(t);
-        updateHud(now);
+        step(dt, t, A);
+        render(t, A);
         requestAnimationFrame(frame);
       }
       requestAnimationFrame(frame);
