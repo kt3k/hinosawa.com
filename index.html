@@ -34,14 +34,9 @@
       .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
       #fluid { position: fixed; inset: 0; width: 100vw; height: 100lvh; display: block; z-index: 0; }
-      .scan {
-        position: fixed; inset: 0; z-index: 1; pointer-events: none;
-        background: repeating-linear-gradient(to bottom, rgba(255,255,255,0.025) 0 1px, transparent 1px 3px);
-        mix-blend-mode: overlay;
-      }
 
       /* the scroll distance is the timeline: chaos -> flow -> crystal */
-      .track { height: 420vh; }
+      .track { height: 480vh; }
       .nogl .track { height: 100svh; }
 
       /* no-text scroll cue */
@@ -65,7 +60,7 @@
       }
       .rail .fill { position: absolute; left: 0; top: 0; width: 100%; height: 0; background: linear-gradient(var(--cyan), var(--magenta)); box-shadow: 0 0 8px var(--cyan); }
       .rail i { position: absolute; left: -3px; width: 8px; height: 2px; background: rgba(200, 230, 255, 0.35); }
-      .rail i:nth-child(1) { top: 0; } .rail i:nth-child(2) { top: 50%; } .rail i:nth-child(3) { top: 100%; }
+      .rail i:nth-child(1) { top: 0; } .rail i:nth-child(2) { top: 40%; } .rail i:nth-child(3) { top: 80%; }
       .nogl .rail, .nogl .cue { display: none; }
 
       /* static mark only when WebGL is unavailable */
@@ -82,8 +77,19 @@
         font: 500 11px/1.8 var(--mono); letter-spacing: 0.12em; color: var(--dim);
         text-shadow: 0 0 10px rgba(0,0,0,0.9);
         transition: opacity 0.4s;
+        padding-top: 80px;
+        background: linear-gradient(to bottom, transparent, rgba(5, 6, 10, 0.88) 70%);
+      }
+      @media (max-width: 560px) {
+        .rail { top: auto; bottom: 120px; transform: none; height: 90px; }
       }
       footer span { white-space: nowrap; }
+      footer .msg {
+        flex-basis: 100%; margin: 0 0 14px; text-align: center;
+        font: 400 14px/1.6 var(--sans, sans-serif); letter-spacing: 0.2em; color: var(--dim);
+      }
+      .js footer .msg { opacity: 0; transition: opacity 0.8s 0.4s; }
+      .js footer.on .msg, .nogl footer .msg { opacity: 1; }
       footer b { color: var(--cyan); font-weight: 500; margin-right: 8px; }
       .js footer { opacity: 0; pointer-events: none; }
       .js footer.on { opacity: 1; pointer-events: auto; }
@@ -94,13 +100,13 @@
   </head>
   <body>
     <canvas id="fluid" aria-hidden="true"></canvas>
-    <div class="scan" aria-hidden="true"></div>
     <h1 class="sr">株式会社ひのさわソフトウェア — 形のないものに、かたちを。</h1>
     <svg class="fallback-mark" viewBox="0 0 60 100" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M0,100 L0,0 L60,0 L60,100 Z M20,80 L40,80 L40,60 L20,60 Z M20,40 L40,40 L40,20 L20,20 Z"/></svg>
     <div class="cue" aria-hidden="true"></div>
     <div class="rail" aria-hidden="true"><i></i><i></i><i></i><span class="fill"></span></div>
     <div class="track"></div>
     <footer>
+      <p class="msg" lang="ja">形のないものに、かたちを。</p>
       <span><b>COMPANY</b>株式会社ひのさわソフトウェア</span>
       <span><b>CEO</b>日野澤歓也</span>
       <span><b>LOCATION</b>東京都江東区</span>
@@ -172,8 +178,11 @@
       }
       `;
       const MELT = `
-      uniform float amount, dt;
-      float meltRate(float speed) { return (1.0 - amount) * 1.6 + smoothstep(60.0, 260.0, speed) * 6.0; }
+      uniform float amount, dt, stir, maspect;
+      uniform vec2 mptr;
+      // the pointer is a heat source: where it stirs, the crystal cannot hold
+      float heat(vec2 uv) { vec2 d = uv - mptr; d.x *= maspect; return stir * (1.0 - smoothstep(0.06, 0.24, length(d))); }
+      float meltRate(float speed, float hot) { return (1.0 - amount) * 1.6 + smoothstep(160.0, 320.0, speed) * 9.0 + hot * 7.0; }
       `;
       const FS = {
         splat: `uniform sampler2D uTarget; uniform float aspect; uniform vec3 color; uniform vec2 point; uniform float radius;
@@ -200,12 +209,17 @@
             o = vec4(clamp(texture(uVelocity, vUv).xy + f * dt, -1000.0, 1000.0), 0.0, 1.0);
           }`,
         // Act II: pull the field toward parallel lanes that alternate direction (divergence-free).
-        rectify: `uniform sampler2D uVelocity; uniform float k, U, lanes, time;
+        rectify: `uniform sampler2D uVelocity; uniform float k, U, lanes, time, cr; uniform vec3 glyph; // centre.xy (uv), half-width (uv)
           void main() {
             vec2 v = texture(uVelocity, vUv).xy;
-            float s = clamp(sin(vUv.y * 3.14159265 * lanes) * 2.5, -1.0, 1.0);
+            float s = clamp(sin(vUv.y * 3.14159265 * lanes) * 6.0, -1.0, 1.0);
             vec2 target = vec2(U * s, U * 0.06 * sin(vUv.x * 9.0 - time * 1.3));
-            o = vec4(v + (target - v) * k, 0.0, 1.0);
+            float dxg = abs(vUv.x - glyph.x);
+            float outside = smoothstep(glyph.z, glyph.z * 1.5, dxg);
+            target.x = mix(target.x, U * sign(glyph.x - vUv.x), cr * outside);
+            target.y += -U * 2.0 * cr * outside * (vUv.y - glyph.y);
+            float kk = k * (1.0 - cr * smoothstep(glyph.z * 3.0, glyph.z * 6.0, dxg));
+            o = vec4(v + (target - v) * kk, 0.0, 1.0);
           }`,
         pressure: `uniform sampler2D uPressure, uDivergence;
           void main() {
@@ -225,13 +239,14 @@
             vec3 d = texture(uDye, vUv).rgb;
             float s = length(texture(uVel, vUv).xy);
             float m = logoMask(vUv);
-            k += m * d * amount * dt * 3.0;
+            float hot = heat(vUv), hold = 1.0 - hot;
+            k += m * d * amount * dt * 3.0 * hold;
             vec2 cell = vec2(logo.z * 0.25) / res;
             vec3 kn = max(max(texture(uCrys, vUv + vec2(cell.x, 0.0)).rgb, texture(uCrys, vUv - vec2(cell.x, 0.0)).rgb),
                           max(texture(uCrys, vUv + vec2(0.0, cell.y)).rgb, texture(uCrys, vUv - vec2(0.0, cell.y)).rgb));
-            k += m * max(kn * 0.85 - k, 0.0) * amount * amount * dt * 1.6;
+            k += m * max(kn * 0.85 - k, 0.0) * amount * amount * dt * 1.6 * (1.0 - smoothstep(150.0, 260.0, s)) * hold;
             k = min(k, vec3(1.5));
-            k /= 1.0 + meltRate(s) * dt;
+            k /= 1.0 + meltRate(s, hot) * dt;
             o = vec4(k, 1.0);
           }`,
         // Melting crystal returns its colour to the flow.
@@ -239,10 +254,10 @@
           void main() {
             vec3 k = texture(uCrys, vUv).rgb;
             float s = length(texture(uVel, vUv).xy);
-            float m = meltRate(s) * dt;
+            float m = meltRate(s, heat(vUv)) * dt;
             o = vec4(texture(uDye, vUv).rgb + k * (m / (1.0 + m)) * 0.9, 1.0);
           }`,
-        display: LOGO + `uniform sampler2D uTex, uVel, uCrys; uniform float time, px, amount;
+        display: LOGO + `uniform sampler2D uTex, uVel, uCrys; uniform float time, px, amount, laminar, lanes, chaos, stir; uniform vec2 ptr;
           float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
           void main() {
             vec2 pix = vUv * res;
@@ -250,43 +265,63 @@
             vec2 g = (pix - logo.xy) / cs;
             vec2 ci = floor(g), f = fract(g);
             vec2 cuv = (logo.xy + (ci + 0.5) * cs) / res;
-            float tile = step(0.08, f.x) * step(f.x, 0.92) * step(0.08, f.y) * step(f.y, 0.92);
+            float mg = 0.08 - 0.03 * smoothstep(0.97, 1.0, amount);
+            float tile = step(mg, f.x) * step(f.x, 1.0 - mg) * step(mg, f.y) * step(f.y, 1.0 - mg);
 
             vec3 c = texture(uTex, vUv).rgb;
             float l = length(texture(uTex, vL).rgb), r = length(texture(uTex, vR).rgb);
             float t = length(texture(uTex, vT).rgb), b = length(texture(uTex, vB).rgb);
             float dx = r - l, dy = t - b;
             vec3 n = normalize(vec3(dx, dy, length(texel)));
-            c *= clamp(dot(n, vec3(0.0, 0.0, 1.0)) + 0.7, 0.7, 1.0);
+            c *= clamp(dot(n, vec3(0.0, 0.0, 1.0)) + 0.92, 0.92, 1.0);
+            // lane cores: the channels read as channels
+            c *= 1.0 + 0.9 * laminar * (1.0 - amount) * pow(abs(sin(vUv.y * 3.14159265 * lanes)), 24.0);
 
             // as the field calms, the remaining fluid is sampled on the grid: analog -> digital
             float speed = length(texture(uVel, vUv).xy);
             float calm = 1.0 - smoothstep(40.0, 220.0, speed);
-            vec3 cq = texture(uTex, cuv).rgb * tile;
-            c = mix(c, cq, amount * calm * 0.6) * (1.0 - 0.55 * amount);
+            // background settles on a coarser lattice than the glyph, and recedes
+            vec2 bq = (pix - logo.xy) / logo.z, bb = floor(bq);
+            float win = (bb.x == 1.0 && (bb.y == 1.0 || bb.y == 3.0)) ? 1.0 : 0.0;
+            float near = 1.0 - smoothstep(0.0, 0.3 * res.y, distance(pix, ptr * res));
+            c *= mix(1.0 - 0.75 * amount, 1.0, near * stir) * (1.0 - win * amount);
             float lum = dot(c, vec3(0.333));
 
             vec3 col = 1.0 - exp(-c * 1.2);
-            col = mix(col, col / (1.0 + max(max(col.r, col.g), col.b)), 0.45);
-            col += clamp(length(vec2(dx, dy)) * 4.0, 0.0, 1.0) * vec3(0.55, 0.95, 1.0) * 0.3 * (1.0 - amount);
+            col = mix(col, col / (1.0 + max(max(col.r, col.g), col.b)), 0.2);
+            col += clamp(length(vec2(dx, dy)) * 4.0, 0.0, 1.0) * vec3(0.55, 0.95, 1.0) * 0.3 * (1.0 - amount) * (1.0 - chaos * 0.7);
 
             // crystal blocks pop in one by one as their deposit crosses a per-cell threshold
             vec3 k = texture(uCrys, cuv).rgb;
             float kl = max(max(k.r, k.g), k.b);
             float h = hash(ci);
-            float on = smoothstep(0.07 + h * 0.28, 0.11 + h * 0.28, kl);
+            float on = smoothstep(0.07 + h * 0.08, 0.11 + h * 0.08, kl);
             float rim = 1.0 - step(0.17, f.x) * step(f.x, 0.83) * step(0.17, f.y) * step(f.y, 0.83);
-            vec3 kc = (1.0 - exp(-k * 2.4)) * 1.15 + rim * 0.18;
+            rim *= 1.0 - smoothstep(0.97, 1.0, amount);
+            rim *= smoothstep(0.02, 0.07, kl);
+            vec3 hue = k / max(kl, 1e-3);
+            vec3 kc = hue * (1.0 - exp(-kl * 1.8)) * 1.3 + 0.15 * max(0.0, 1.0 - length(f - 0.5) * 2.0)
+                    + rim * (0.12 + 0.3 * near * (0.5 + 0.5 * sin(time * 4.0)));
             col = max(col, kc * on * tile);
+            // soft bloom around the crystal
+            vec3 glow = vec3(0.0);
+            for (int ri = 0; ri < 3; ri++) {
+              float rr = ri == 0 ? 1.5 : (ri == 1 ? 3.0 : 5.0), ww = ri == 0 ? 0.5 : (ri == 1 ? 0.3 : 0.2);
+              for (int ai = 0; ai < 8; ai++) {
+                float an = float(ai) * 0.785398 + float(ri) * 0.39;
+                glow += texture(uCrys, vUv + vec2(cos(an), sin(an)) * cs * rr / res).rgb * ww * 0.125;
+              }
+            }
+            col += (1.0 - exp(-glow * 2.0)) * 0.28 * amount * (1.0 - win * 0.85);
 
             // the lattice the fluid settles into
             vec2 gg = g * 0.5, ff = fract(gg);
             vec2 d = min(ff, 1.0 - ff) * cs * 2.0;
             float line = 1.0 - smoothstep(0.0, px, min(d.x, d.y));
-            col += line * (0.018 + amount * 0.05 + min(lum, 1.0) * 0.35) * vec3(0.2, 0.8, 1.0);
+            col += line * (0.006 + amount * (0.05 + min(lum, 1.0) * 0.35)) * vec3(0.2, 0.8, 1.0);
 
             col *= 0.92 + 0.08 * sin(gl_FragCoord.y * 1.5708 / px);
-            vec2 q = vUv - 0.5; col *= 1.0 - dot(q, q) * 0.9;
+            vec2 q = vUv - 0.5; col *= (1.0 - dot(q, q) * 0.6) * smoothstep(0.0, 0.02, min(min(vUv.x, 1.0 - vUv.x), min(vUv.y, 1.0 - vUv.y)));
             col += (hash(gl_FragCoord.xy + fract(time) * 97.0) - 0.5) * 0.035;
             col += vec3(0.008, 0.01, 0.02);
             o = vec4(max(col, 0.0), 1.0);
@@ -410,15 +445,17 @@
 
         u = P.vorticity.use(); gl.uniform2fv(u.texel, vel.texel);
         gl.uniform1i(u.uVelocity, vel.read.attach(0)); gl.uniform1i(u.uCurl, curlT.attach(1));
-        gl.uniform1f(u.curl, 4 + 38 * A.chaos + 6 * (1 - A.crystal)); gl.uniform1f(u.dt, dt); blit(vel.write); vel.swap();
+        gl.uniform1f(u.curl, 2 + 12 * A.chaos + 4 * (1 - A.laminar) * (1 - A.crystal)); gl.uniform1f(u.dt, dt); blit(vel.write); vel.swap();
 
         if (A.laminar > 0.01) {
           u = P.rectify.use();
           gl.uniform1i(u.uVelocity, vel.read.attach(0));
-          gl.uniform1f(u.k, Math.min(1, A.laminar * dt * 2.8));
+          gl.uniform1f(u.k, Math.min(1, A.laminar * dt * 5.0));
           gl.uniform1f(u.U, 170 * (1 - 0.35 * A.crystal));
           gl.uniform1f(u.lanes, LANES);
           gl.uniform1f(u.time, t);
+          gl.uniform1f(u.cr, A.crystal);
+          gl.uniform3f(u.glyph, (logo[0] + 1.5 * logo[2]) / canvas.width, (logo[1] + 2.5 * logo[2]) / canvas.height, 1.5 * logo[2] / canvas.width);
           blit(vel.write); vel.swap();
         }
 
@@ -443,11 +480,13 @@
 
         // crystal <-> fluid exchange
         u = P.release.use();
+        gl.uniform1f(u.stir, stir); gl.uniform1f(u.maspect, canvas.width / canvas.height); gl.uniform2f(u.mptr, ptr.ready ? ptr.x : -9, ptr.ready ? ptr.y : -9);
         gl.uniform1i(u.uCrys, crys.read.attach(0)); gl.uniform1i(u.uDye, dye.read.attach(1)); gl.uniform1i(u.uVel, vel.read.attach(2));
         gl.uniform1f(u.amount, A.crystal); gl.uniform1f(u.dt, dt);
         blit(dye.write); dye.swap();
 
         u = P.crystal.use();
+        gl.uniform1f(u.stir, stir); gl.uniform1f(u.maspect, canvas.width / canvas.height); gl.uniform2f(u.mptr, ptr.ready ? ptr.x : -9, ptr.ready ? ptr.y : -9);
         gl.uniform1i(u.uCrys, crys.read.attach(0)); gl.uniform1i(u.uDye, dye.read.attach(1)); gl.uniform1i(u.uVel, vel.read.attach(2));
         gl.uniform1f(u.amount, A.crystal); gl.uniform1f(u.dt, dt);
         gl.uniform3fv(u.logo, logo); gl.uniform2f(u.res, canvas.width, canvas.height);
@@ -463,6 +502,10 @@
         gl.uniform1f(u.time, t);
         gl.uniform1f(u.px, Math.max(1, dpr));
         gl.uniform1f(u.amount, A.crystal);
+        gl.uniform1f(u.laminar, A.laminar);
+        gl.uniform1f(u.chaos, A.chaos); gl.uniform1f(u.stir, stir);
+        gl.uniform1f(u.lanes, LANES);
+        gl.uniform2f(u.ptr, ptr.ready ? ptr.x : -9, ptr.ready ? ptr.y : -9);
         gl.uniform3fv(u.logo, logo);
         gl.uniform2f(u.res, canvas.width, canvas.height);
         blit(null);
@@ -470,7 +513,8 @@
 
       /* ================= input ================= */
       const ptr = { x: 0, y: 0, px: 0, py: 0, ready: false, moved: false };
-      let scrollDelta = 0, lastScroll = scrollY, userScrolled = false;
+      let stir = 0;
+      let scrollDelta = 0, lastScroll = scrollY, userScrolled = false, heldPhase = -1;
       function move(cx, cy) {
         const x = cx / innerWidth, y = 1 - cy / innerHeight;
         if (!ptr.ready) { ptr.px = ptr.x = x; ptr.py = ptr.y = y; ptr.ready = true; return; }
@@ -494,58 +538,66 @@
       // one unattended pass through the story on arrival, then the scroll takes over
       function introPhase(s) {
         if (reduceMotion) return 0;
-        if (s < 1.2) return 0;
-        if (s < 3.6) return ss(1.2, 3.6, s);
-        if (s < 6.4) return 1 + ss(3.6, 6.4, s);
-        if (s < 10.5) return 2;
-        if (s < 13) return 2 * (1 - ss(10.5, 13, s));
-        return 0;
+        if (s < 1.6) return 0;
+        if (s < 4.0) return ss(1.6, 4.0, s);
+        return 1 + 0.5 * ss(4.0, 7.0, s); // hold on a faint, forming glyph
       }
-      let phase = 0, last = start, nextJet = start + 200, lane = 0;
+      let phase = 0, last = start, nextJet = start + 120, lane = 0;
       const jets = [];
       function frame(now) {
-        const dt = Math.min((now - last) / 1000, 1 / 60);
+        const dt = Math.min((now - last) / 1000, 1 / 60) * (reduceMotion ? 0.35 : 1);
+        stir *= Math.exp(-dt * 2.5);
         last = now;
         const t = now / 1000, a = aspect();
 
         const sp = scrollProgress();
-        const scrollPhase = 2 * clamp01(sp / 0.82);
-        const target = Math.max(scrollPhase, userScrolled && sp > 0.02 ? 0 : introPhase((now - start) / 1000));
+        if (userScrolled && heldPhase < 0) heldPhase = phase;
+        const target = heldPhase >= 0 ? lerp(heldPhase, 2, clamp01(sp / 0.8)) : introPhase((now - start) / 1000);
         phase += (target - phase) * (1 - Math.exp(-dt * 2.2));
         const A = acts(phase);
 
         railFill.style.height = (sp * 100).toFixed(1) + "%";
         cue.style.opacity = sp < 0.03 ? 1 : 0;
-        footer.classList.toggle("on", sp > 0.9);
+        footer.classList.toggle("on", sp > 0.85);
 
         if (ptr.moved) {
           let dx = ptr.x - ptr.px, dy = ptr.y - ptr.py;
           if (a < 1) dx *= a; else dy /= a;
-          splat(ptr.x, ptr.y, dx * CFG.splatForce, dy * CFG.splatForce, scale(paletteAt(t * 0.6), 0.22));
+          splat(ptr.x, ptr.y, dx * CFG.splatForce * (1 + 2 * A.crystal), dy * CFG.splatForce * (1 + 2 * A.crystal), scale(paletteAt(t * 0.6), 0.22 * (1 + 2 * A.crystal)));
+          stir = Math.min(1, stir + Math.hypot(dx, dy) * 40);
           ptr.px = ptr.x; ptr.py = ptr.y; ptr.moved = false;
         }
 
         // Act I — chaos: jets fired from the edges collide in the middle
         if (!reduceMotion && A.chaos > 0.05 && now > nextJet) {
-          const side = (Math.random() * 4) | 0, r = Math.random();
-          const pos = [[r, 0.02], [r, 0.98], [0.02, r], [0.98, r]][side];
-          const ang = Math.atan2(0.5 - pos[1], 0.5 - pos[0]) + (Math.random() - 0.5) * 1.2;
-          jets.push({ x: pos[0], y: pos[1], ang, until: now + 250 + Math.random() * 250,
-            color: PALETTE[(Math.random() * PALETTE.length) | 0], force: 900 + Math.random() * 900 });
-          nextJet = now + (220 + Math.random() * 420) / Math.max(0.25, A.chaos);
+          // fire in opposing pairs so they meet near the centre
+          const side = (Math.random() * 4) | 0, r = 0.25 + Math.random() * 0.5;
+          const pos = [[r, 0.02], [1 - r, 0.98], [0.02, r], [0.98, 1 - r]];
+          const ci = (Math.random() * PALETTE.length) | 0;
+          for (const sd of [side, side ^ 1]) {
+            const pp = pos[sd];
+            const ang = Math.atan2(0.5 - pp[1], 0.5 - pp[0]) + (Math.random() - 0.5) * 0.6;
+            jets.push({ x: pp[0], y: pp[1], ang, until: now + 260 + Math.random() * 200,
+              color: PALETTE[(ci + (sd === side ? 0 : 1)) % PALETTE.length], force: 1100 + Math.random() * 800 });
+          }
+          nextJet = now + (120 + Math.random() * 140) / Math.max(0.25, A.chaos) * 2;
         }
         for (let i = jets.length - 1; i >= 0; i--) {
           const j = jets[i];
           if (now > j.until) { jets.splice(i, 1); continue; }
           const f = j.force * Math.max(A.chaos, 0.2);
-          splat(j.x, j.y, Math.cos(j.ang) * f, Math.sin(j.ang) * f, scale(j.color, 0.5 * Math.max(A.chaos, 0.3)), 1.0);
+          splat(j.x, j.y, Math.cos(j.ang) * f, Math.sin(j.ang) * f, scale(j.color, 1.05 * Math.max(A.chaos, 0.3)), 1.0);
         }
 
         // Act II — flow: alternating lanes are fed from both edges
         if (A.laminar > 0.03) {
           for (let n = 0; n < 2; n++) {
-            const i = lane++ % LANES, y = (i + 0.5) / LANES, right = i % 2 === 0;
-            splat(right ? 0.015 : 0.985, y, (right ? 1 : -1) * 320, 0, scale(right ? CYAN : MAGENTA, 0.38 * Math.min(1, A.laminar * 1.5)), 1.1);
+            const i = lane++ % LANES, right = i % 2 === 0, cr = A.crystal;
+            const gx0 = logo[0] / canvas.width, gx1 = (logo[0] + 3 * logo[2]) / canvas.width;
+            const gy0 = logo[1] / canvas.height, gy1 = (logo[1] + 5 * logo[2]) / canvas.height;
+            const y = lerp((i + 0.5) / LANES, gy0 + ((i + 0.5) / LANES) * (gy1 - gy0), cr);
+            const x = right ? lerp(0.04, Math.max(0.04, gx0 - 0.12), cr) : lerp(0.96, Math.min(0.96, gx1 + 0.12), cr);
+            splat(x, y, (right ? 1 : -1) * 320, 0, scale(right ? CYAN : MAGENTA, 0.3 * Math.min(1, A.laminar * 1.5)), 1.6);
           }
         }
 
@@ -559,6 +611,10 @@
         step(dt, t, A);
         render(t, A);
         requestAnimationFrame(frame);
+      }
+      if (!reduceMotion) {
+        splat(0.3, 0.52, 1600, 0, scale(CYAN, 1.0), 1.6);
+        splat(0.7, 0.48, -1600, 0, scale(MAGENTA, 1.0), 1.6);
       }
       requestAnimationFrame(frame);
     })();
